@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B2545'/%3E%3Cpath d='M8 22L13 10L17 18L21 12L25 22' stroke='%230D6E5B' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <meta name="description" content="Vision 2030 VRO Stage-Gate Portfolio, Dependency Cascade Simulator, and 16-Region ADKAR Command Center.">
   <meta property="og:title" content="VRO &amp; Transformation Delivery Accelerator">
-  <meta property="og:description" content="L0-L5 Value Assurance, DAG Delay Cascade Simulator &amp; 16-Region ADKAR Command Center.">
+  <meta property="og:description" content="L0-L5 Value Assurance, Sankey Flow, Orbital 3D Relief Globe &amp; 16-Region ADKAR Command Center.">
   <meta property="og:image" content="assets/banners/github-social-preview-1280x640.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,26 +18,43 @@
 <body>
   <a class="skip-link" href="#mainContent" data-i18n="skipToMain">Skip to main content</a>
 
-  <header class="topbar">
-    <div class="topbar-inner">
+  <header class="orbital-hero">
+    <div id="earthArtStage"></div>
+    <svg id="globeArcsSvg" class="ea-arcs" aria-hidden="true"></svg>
+    <div class="hero-scrim" aria-hidden="true"></div>
+
+    <div class="hero-nav">
       <div class="brand">
         <div class="brand-top">
           <h1 class="brand-title" id="appTitle">VRO &amp; Transformation Delivery Accelerator</h1>
           <span class="pill-badge" id="syntheticBadge">Illustrative / Synthetic KSA Dataset</span>
         </div>
-        <p class="brand-sub" id="appSubtitle">Vision 2030 Stage-Gate Portfolio, Dependency Cascade Simulator &amp; 16-Region ADKAR Command Center</p>
       </div>
       <div class="topbar-actions">
-        <button type="button" class="btn btn-primary" id="btnFlashReport">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <button type="button" class="btn btn-primary" id="btnPresentMode">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span data-i18n="btnPresentMode">Present Deck</span>
+        </button>
+        <button type="button" class="btn btn-outline-light" id="btnFlashReport">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           <span data-i18n="btnFlashReport">SteerCo Flash Report</span>
         </button>
         <a class="btn btn-outline-light" href="docs/VRO_Executive_SteerCo_Deck.pdf" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span data-i18n="btnDeck">12-Slide Executive Deck (PDF)</span>
+          <span data-i18n="btnDeck">12-Slide PDF</span>
         </a>
         <button type="button" class="btn btn-outline-light" id="btnThemeToggle" aria-label="Toggle Dark Mode">Dark Mode</button>
         <button type="button" class="btn btn-outline-light" id="btnLangToggle">العربية</button>
+      </div>
+    </div>
+
+    <div class="hero-bottom">
+      <p class="brand-sub" id="appSubtitle">Vision 2030 Stage-Gate Portfolio · 3D Sunlit Relief Command Arcs across 16 Directorates</p>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline-light btn-sm" id="btnCamOrbital" data-i18n="camOrbital">Orbital KSA</button>
+        <button type="button" class="btn btn-outline-light btn-sm" id="btnCamRiyadh" data-i18n="camRiyadh">Riyadh HQ</button>
+        <button type="button" class="btn btn-outline-light btn-sm" id="btnCamWest" data-i18n="camWest">Western Corridor</button>
+        <span class="globe-foot" data-i18n="globeAttribution">WebGL2 Orbital Relief · NASA Blue Marble · OpenStreetMap ODbL</span>
       </div>
     </div>
   </header>
@@ -58,22 +75,6 @@
   </div>
 
   <main class="container" id="mainContent">
-    <section class="globe-stage" aria-label="Interactive 3D KSA Transformation Footprint">
-      <div id="earthGlobe"></div>
-      <div class="globe-overlay-top">
-        <div class="globe-caption">
-          <h2 data-i18n="globeTitle">3D Sovereign Command Footprint · 16 Directorates</h2>
-          <p data-i18n="globeSub">Drag Earth to inspect regional ADKAR readiness or click any city pin to fly and sync telemetry.</p>
-        </div>
-        <div class="globe-controls">
-          <button type="button" class="btn btn-outline-light btn-sm" id="btnViewHeader" data-i18n="viewHorizon">KSA Horizon</button>
-          <button type="button" class="btn btn-outline-light btn-sm" id="btnViewKsa" data-i18n="viewKsa">Zoom KSA</button>
-          <button type="button" class="btn btn-outline-light btn-sm" id="btnViewGlobe" data-i18n="viewGlobe">Full Globe</button>
-        </div>
-      </div>
-      <div class="globe-foot" data-i18n="globeAttribution">WebGL2 Globe · NASA Blue/Black Marble · Natural Earth · OpenStreetMap (ODbL)</div>
-    </section>
-
     <section class="answer-banner" id="answerBanner">
       <div>
         <div class="answer-kicker">
@@ -117,13 +118,28 @@
       <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab="methodology" data-i18n="tabMethodology">Methodology &amp; Context</button>
     </nav>
 
-    <!-- Tab 1: Overview Command Center (5 Rich Graphics + Scorecard Table + Value Tree) -->
+    <!-- Tab 1: Partner-Grade Overview (Sankey + 6 Rich Graphics + Scorecard + Value Tree) -->
     <section class="tab-panel active" id="tab-overview">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" data-i18n="secSankey">End-to-End Portfolio Value Flow Sankey (Pillars → Stage Gates → Realized Outcomes)</h2>
+            <p class="card-sub" data-i18n="secSankeySub">Traces every SAR million from strategic pillar allocation into Finance-audited realization, audit backlog, or execution leakage. Click a pillar node to cross-filter.</p>
+          </div>
+          <span class="badge badge-green" data-i18n="interactiveFilterNote">Click pillar to filter</span>
+        </div>
+        <div class="chart-box" id="sankeyChart"></div>
+        <div class="card-foot">
+          <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-13</span>
+          <span data-i18n="unitSarM">Unit: SAR Millions</span>
+        </div>
+      </div>
+
       <div class="grid-2">
         <div class="card">
           <div class="card-head">
             <div>
-              <h2 class="card-title" data-i18n="secWaterfall">SAR 58.0M Finance-Audited Value Emerges After L1–L2 Haircuts and Delivery Leakage</h2>
+              <h2 class="card-title" data-i18n="secWaterfall">Value Realization Waterfall Bridge</h2>
               <p class="card-sub" data-i18n="secWaterfallSub"></p>
             </div>
           </div>
@@ -136,8 +152,8 @@
         <div class="card">
           <div class="card-head">
             <div>
-              <h2 class="card-title" data-i18n="secTrajectory">Monthly L4 Run-Rate vs. L5 Audited Realization Trajectory</h2>
-              <p class="card-sub" data-i18n="secTrajectorySub">Cumulative annualized value realization curve with right-axis run-rate markers.</p>
+              <h2 class="card-title" data-i18n="secTrajectory">Monthly L4 vs. L5 Trajectory (Crosshair Scrubber)</h2>
+              <p class="card-sub" data-i18n="secTrajectorySub">Move cursor across the chart to inspect live monthly run-rate and audit delta.</p>
             </div>
             <div class="horizon-group" role="group" aria-label="Time Horizon">
               <button type="button" class="btn btn-ghost btn-sm horizon-btn" data-horizon="3">3M</button>
@@ -148,7 +164,7 @@
           <div class="chart-box" id="trajectoryChart"></div>
           <div class="card-foot">
             <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-13</span>
-            <span data-i18n="hoverInspectNote">Hover curve points to inspect monthly run-rate</span>
+            <span data-i18n="hoverInspectNote">Interactive crosshair scrubber</span>
           </div>
         </div>
       </div>
@@ -157,8 +173,8 @@
         <div class="card">
           <div class="card-head">
             <div>
-              <h2 class="card-title" data-i18n="secPillarDonut">Strategic Pillar Share Ring &amp; Stage-Gate Mix</h2>
-              <p class="card-sub" data-i18n="secPillarDonutSub">Portfolio allocation across 4 MECE pillars; click any funnel row to filter the cockpit.</p>
+              <h2 class="card-title" data-i18n="secPillarDonut">Strategic Pillar Share Ring (Click to Filter)</h2>
+              <p class="card-sub" data-i18n="secPillarDonutSub"></p>
             </div>
           </div>
           <div class="chart-box" id="pillarDonutChart"></div>
@@ -171,13 +187,13 @@
           <div class="card-head">
             <div>
               <h2 class="card-title" data-i18n="secRiskMatrix">Initiative Value vs. Schedule Slippage Matrix (15 Bubbles)</h2>
-              <p class="card-sub" data-i18n="secRiskMatrixSub">High-value initiatives right of 2-month threshold require immediate SteerCo intervention.</p>
+              <p class="card-sub" data-i18n="secRiskMatrixSub"></p>
             </div>
           </div>
           <div class="chart-box" id="riskMatrixChart"></div>
           <div class="card-foot">
             <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-13</span>
-            <span data-i18n="clickBubbleNote">Click any initiative bubble to open inspection drawer</span>
+            <span data-i18n="clickBubbleNote">Click any bubble to inspect</span>
           </div>
         </div>
       </div>
@@ -186,10 +202,9 @@
         <div class="card">
           <div class="card-head">
             <div>
-              <h2 class="card-title" data-i18n="secAdkarVisual">16-Directorate ADKAR Intensity Visual Matrix</h2>
-              <p class="card-sub" data-i18n="secAdkarVisualSub">Cross-regional change readiness tile map spotting bottlenecks below 60 pts.</p>
+              <h2 class="card-title" data-i18n="secAdkarVisual">16-Directorate ADKAR Intensity Matrix</h2>
+              <p class="card-sub" data-i18n="secAdkarVisualSub"></p>
             </div>
-            <span class="badge badge-slate">Conceptual Visual</span>
           </div>
           <div class="chart-box" id="adkarMatrixChart"></div>
           <div class="card-foot">
@@ -200,7 +215,7 @@
         <div class="card">
           <div class="card-head">
             <div>
-              <h2 class="card-title" data-i18n="secFunnel">L0–L5 Stage-Gate Funnel (Click to filter)</h2>
+              <h2 class="card-title" data-i18n="secFunnel">L0–L5 Stage-Gate Funnel (Click to Filter)</h2>
               <p class="card-sub" data-i18n="secFunnelSub"></p>
             </div>
           </div>
@@ -215,8 +230,8 @@
       <div class="card">
         <div class="card-head">
           <div>
-            <h2 class="card-title" data-i18n="secOverviewTable">Executive Priority Scorecard (Top Realized &amp; At-Risk Initiatives)</h2>
-            <p class="card-sub" data-i18n="secOverviewTableSub">Live table synchronized with stress-test simulator and pillar filters. Click any row for full root-cause telemetry.</p>
+            <h2 class="card-title" data-i18n="secOverviewTable">Executive Priority Scorecard</h2>
+            <p class="card-sub" data-i18n="secOverviewTableSub"></p>
           </div>
         </div>
         <div class="table-wrap" id="overviewTable"></div>
@@ -233,7 +248,6 @@
       </div>
     </section>
 
-    <!-- Tab 2: Initiative Portfolio -->
     <section class="tab-panel" id="tab-portfolio">
       <div class="card">
         <div class="table-wrap">
@@ -259,150 +273,62 @@
       </div>
     </section>
 
-    <!-- Tab 3: Delay & Risk Simulator -->
     <section class="tab-panel" id="tab-simulator">
       <div class="card">
         <div class="card-head">
-          <div>
-            <h2 class="card-title" data-i18n="simTitle">Interactive Delay Cascade &amp; Stress-Test Simulator</h2>
-            <p class="card-sub" data-i18n="simSub"></p>
-          </div>
+          <div><h2 class="card-title" data-i18n="simTitle">Interactive Delay Cascade &amp; Stress-Test Simulator</h2><p class="card-sub" data-i18n="simSub"></p></div>
           <button type="button" class="btn btn-ghost btn-sm" id="btnResetSimTab" data-i18n="resetSim">Reset Stress Test</button>
         </div>
-
         <div style="margin-bottom:8px; font-size:var(--p-fs-xs); font-weight:700; color:var(--s-muted);" data-i18n="simPresets">One-Click Executive Scenarios</div>
         <div class="preset-row">
           <button type="button" class="btn btn-ghost btn-sm preset-btn" data-preset="p1" data-i18n="preset1"></button>
           <button type="button" class="btn btn-ghost btn-sm preset-btn" data-preset="p2" data-i18n="preset2"></button>
           <button type="button" class="btn btn-ghost btn-sm preset-btn" data-preset="p3" data-i18n="preset3"></button>
         </div>
-
         <div class="sim-controls-grid">
-          <div class="control-box">
-            <div class="control-head">
-              <label for="simInitSelect" data-i18n="simShockInit">Shocked Initiative</label>
-            </div>
-            <select id="simInitSelect"></select>
-          </div>
-          <div class="control-box">
-            <div class="control-head">
-              <label for="simDelayRange" data-i18n="simDelaySlider">Injected Delay (Months)</label>
-              <span class="num badge badge-navy" id="simDelayVal">0 mo</span>
-            </div>
-            <input id="simDelayRange" type="range" min="0" max="6" step="1" value="0">
-          </div>
-          <div class="control-box">
-            <div class="control-head">
-              <label for="simBudgetRange" data-i18n="simBudgetSlider">Budget Variance (%)</label>
-              <span class="num badge badge-navy" id="simBudgetVal">0%</span>
-            </div>
-            <input id="simBudgetRange" type="range" min="-15" max="30" step="5" value="0">
-          </div>
-          <div class="control-box">
-            <div class="control-head">
-              <label for="simAdkarRange" data-i18n="simAdkarSlider">Regional ADKAR Shock (pts)</label>
-              <span class="num badge badge-navy" id="simAdkarVal">0 pts</span>
-            </div>
-            <input id="simAdkarRange" type="range" min="-30" max="0" step="5" value="0">
-          </div>
+          <div class="control-box"><div class="control-head"><label for="simInitSelect" data-i18n="simShockInit">Shocked Initiative</label></div><select id="simInitSelect"></select></div>
+          <div class="control-box"><div class="control-head"><label for="simDelayRange" data-i18n="simDelaySlider">Injected Delay (Months)</label><span class="num badge badge-navy" id="simDelayVal">0 mo</span></div><input id="simDelayRange" type="range" min="0" max="6" step="1" value="0"></div>
+          <div class="control-box"><div class="control-head"><label for="simBudgetRange" data-i18n="simBudgetSlider">Budget Variance (%)</label><span class="num badge badge-navy" id="simBudgetVal">0%</span></div><input id="simBudgetRange" type="range" min="-15" max="30" step="5" value="0"></div>
+          <div class="control-box"><div class="control-head"><label for="simAdkarRange" data-i18n="simAdkarSlider">Regional ADKAR Shock (pts)</label><span class="num badge badge-navy" id="simAdkarVal">0 pts</span></div><input id="simAdkarRange" type="range" min="-30" max="0" step="5" value="0"></div>
         </div>
       </div>
-
       <div class="grid-2">
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h2 class="card-title" data-i18n="simDagTitle">Live Dependency Cascade Network (DAG)</h2>
-              <p class="card-sub" data-i18n="simDagSub"></p>
-            </div>
-          </div>
-          <div class="chart-box" id="dagChart"></div>
-        </div>
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h2 class="card-title" data-i18n="simBaselineVsSim">Baseline vs. Stress-Tested Impact</h2>
-            </div>
-          </div>
-          <div class="table-wrap" id="simComparisonTable"></div>
-        </div>
+        <div class="card"><div class="card-head"><div><h2 class="card-title" data-i18n="simDagTitle">Live Dependency Cascade Network (DAG)</h2><p class="card-sub" data-i18n="simDagSub"></p></div></div><div class="chart-box" id="dagChart"></div></div>
+        <div class="card"><div class="card-head"><div><h2 class="card-title" data-i18n="simBaselineVsSim">Baseline vs. Stress-Tested Impact</h2></div></div><div class="table-wrap" id="simComparisonTable"></div></div>
       </div>
     </section>
 
-    <!-- Tab 4: RAID & 16-Region ADKAR -->
     <section class="tab-panel" id="tab-raid">
       <div class="grid-2">
         <div class="card">
           <div class="card-head">
-            <div>
-              <h2 class="card-title" data-i18n="raidRegisterTitle">Executive RAID Register</h2>
-              <p class="card-sub" id="raidFilterInfo"></p>
-            </div>
+            <div><h2 class="card-title" data-i18n="raidRegisterTitle">Executive RAID Register</h2><p class="card-sub" id="raidFilterInfo"></p></div>
             <select id="raidTypeFilter" aria-label="Filter RAID Type" style="height:36px; border:1px solid var(--border-strong); border-radius:var(--p-rad-pill); padding:0 12px; background:var(--s-surface); color:var(--s-ink); font-family:inherit;">
               <option value="ALL" data-i18n="raidAllTypes">All RAID Types</option>
-              <option value="Risk">Risk</option>
-              <option value="Issue">Issue</option>
-              <option value="Dependency">Dependency</option>
-              <option value="Assumption">Assumption</option>
+              <option value="Risk">Risk</option><option value="Issue">Issue</option><option value="Dependency">Dependency</option><option value="Assumption">Assumption</option>
             </select>
           </div>
           <div class="table-wrap" id="raidTableContainer"></div>
         </div>
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h2 class="card-title" data-i18n="raidTitle">5×5 Risk &amp; Issue Severity Matrix</h2>
-              <p class="card-sub" data-i18n="raidSub"></p>
-            </div>
-          </div>
-          <div class="chart-box" id="heatmapChart"></div>
-        </div>
+        <div class="card"><div class="card-head"><div><h2 class="card-title" data-i18n="raidTitle">5×5 Risk &amp; Issue Severity Matrix</h2><p class="card-sub" data-i18n="raidSub"></p></div></div><div class="chart-box" id="heatmapChart"></div></div>
       </div>
-
       <div class="card">
         <div class="region-visual-strip">
-          <div>
-            <h3 data-i18n="adkarBannerTitle">16-Directorate National Footprint</h3>
-            <p data-i18n="adkarBannerSub">Synchronizing Riyadh HQ governance with regional execution across all 16 Saudi directorates.</p>
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;">
-            <img src="assets/saudi-regions-visual.jpg" alt="16 Saudi Regions Conceptual Visual" style="width:96px;height:54px;object-fit:cover;border-radius:6px;border:1px solid rgba(255,255,255,0.28);">
-            <span class="pill-badge">Conceptual Visual</span>
-          </div>
+          <div><h3 data-i18n="adkarBannerTitle">16-Directorate National Footprint</h3><p data-i18n="adkarBannerSub"></p></div>
+          <div style="display:flex;align-items:center;gap:8px;"><img src="assets/saudi-regions-visual.jpg" alt="16 Saudi Regions Conceptual Visual" style="width:96px;height:54px;object-fit:cover;border-radius:6px;border:1px solid rgba(255,255,255,0.28);"><span class="pill-badge">Conceptual Visual</span></div>
         </div>
-        <div class="card-head">
-          <div>
-            <h2 class="card-title" data-i18n="adkarMatrixTitle">16-Directorate ADKAR Readiness Matrix</h2>
-            <p class="card-sub" data-i18n="adkarMatrixSub"></p>
-          </div>
-        </div>
+        <div class="card-head"><div><h2 class="card-title" data-i18n="adkarMatrixTitle">16-Directorate ADKAR Readiness Matrix</h2><p class="card-sub" data-i18n="adkarMatrixSub"></p></div></div>
         <div class="table-wrap" id="regionsTableContainer"></div>
       </div>
     </section>
 
-    <!-- Tab 5: Methodology & Context -->
     <section class="tab-panel" id="tab-methodology">
-      <div class="card">
-        <div class="card-head">
-          <h2 class="card-title" data-i18n="methTitle">VRO L0–L5 Stage-Gate Governance &amp; Sign-Off Authority</h2>
-        </div>
-        <div class="table-wrap" id="stageGatesTable"></div>
-      </div>
+      <div class="card"><div class="card-head"><h2 class="card-title" data-i18n="methTitle">VRO L0–L5 Stage-Gate Governance &amp; Sign-Off Authority</h2></div><div class="table-wrap" id="stageGatesTable"></div></div>
       <div class="grid-2-eq">
+        <div class="card"><div class="card-head"><h2 class="card-title" data-i18n="methFormulasTitle">Transparent Calculation &amp; Cascade Formulas</h2></div><ul id="formulaList" style="margin:0; padding-inline-start:20px; display:grid; gap:8px; color:var(--s-muted); font-size:var(--p-fs-sm);"></ul></div>
         <div class="card">
-          <div class="card-head">
-            <h2 class="card-title" data-i18n="methFormulasTitle">Transparent Calculation &amp; Cascade Formulas</h2>
-          </div>
-          <ul id="formulaList" style="margin:0; padding-inline-start:20px; display:grid; gap:8px; color:var(--s-muted); font-size:var(--p-fs-sm);"></ul>
-        </div>
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title" id="authorCardTitle">Abdulaziz Auqab Alharbi</h2>
-          </div>
-          <div class="conceptual-card">
-            <img src="assets/hero-riyadh-vro.jpg" alt="Riyadh KAFD Conceptual Visual">
-            <span class="conceptual-tag">Conceptual Visual</span>
-          </div>
+          <div class="card-head"><h2 class="card-title" id="authorCardTitle">Abdulaziz Auqab Alharbi</h2></div>
+          <div class="conceptual-card"><img src="assets/hero-riyadh-vro.jpg" alt="Riyadh KAFD Conceptual Visual"><span class="conceptual-tag">Conceptual Visual</span></div>
           <p id="authorSummary" style="margin-top:0; color:var(--s-ink); font-size:var(--p-fs-sm);"></p>
           <p id="disclaimerBox" style="padding:10px 12px; background:var(--s-surface-alt); border-radius:6px; font-size:var(--p-fs-xs); color:var(--s-muted);"></p>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
@@ -420,18 +346,30 @@
     <span>Abdulaziz Auqab Alharbi · abdulaziz.au.alharbi@gmail.com · +966 54 527 2673</span>
   </footer>
 
-  <div class="drawer-backdrop" id="initDrawerBackdrop" aria-hidden="true">
-    <aside class="drawer" role="dialog" aria-modal="true" id="initDrawer"></aside>
-  </div>
+  <div class="drawer-backdrop" id="initDrawerBackdrop" aria-hidden="true"><aside class="drawer" role="dialog" aria-modal="true" id="initDrawer"></aside></div>
+  <div class="modal-backdrop" id="flashModal" aria-hidden="true"><div class="modal-card" id="flashModalContent"></div></div>
 
-  <div class="modal-backdrop" id="flashModal" aria-hidden="true">
-    <div class="modal-card" id="flashModalContent"></div>
+  <!-- Live Presentation Mode Overlay -->
+  <div class="present-backdrop" id="presentModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Live Presentation Mode">
+    <div class="present-bar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="pill-badge" id="presentCounter">1 / 6</span>
+        <span style="font-size:var(--p-fs-sm);font-weight:600;" id="presentTopic">Executive SteerCo Deck (Live Interactive Mode)</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline-light btn-sm" id="btnPresPrev">← Prev</button>
+        <button type="button" class="btn btn-outline-light btn-sm" id="btnPresNext">Next →</button>
+        <a class="btn btn-primary btn-sm" href="docs/VRO_Executive_SteerCo_Deck.pdf" target="_blank" rel="noopener" data-i18n="btnDeck">12-Slide PDF</a>
+        <button type="button" class="btn btn-outline-light btn-sm" id="btnPresClose">Close (Esc)</button>
+      </div>
+    </div>
+    <div class="present-stage" id="presentStage"></div>
   </div>
 
   <div class="chart-tooltip" id="chartTooltip" role="tooltip" aria-hidden="true"></div>
 
   <script src="js/vendor/gsap.min.js"></script>
-  <script src="js/vendor/earth-hero.js"></script>
+  <script src="js/vendor/earth-art.js"></script>
   <script src="js/data.js"></script>
   <script src="js/i18n.js"></script>
   <script src="js/engine.js"></script>

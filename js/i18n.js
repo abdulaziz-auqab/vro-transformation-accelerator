@@ -149,7 +149,13 @@
       viewHorizon: 'KSA Horizon',
       viewKsa: 'Zoom KSA',
       viewGlobe: 'Full Globe',
-      globeAttribution: 'WebGL2 Globe · NASA Blue/Black Marble · Natural Earth · OpenStreetMap (ODbL)'
+      globeAttribution: 'WebGL2 Orbital Relief · NASA Blue Marble · Natural Earth · OpenStreetMap ODbL',
+      btnPresentMode: 'Present Deck',
+      secSankey: 'End-to-End Portfolio Value Flow Sankey (Pillars → Stage Gates → Outcomes)',
+      secSankeySub: 'Traces SAR 186.5M across 4 MECE pillars into audited L5 value, pending backlog, or execution leakage. Click a pillar to filter.',
+      camOrbital: 'Orbital KSA',
+      camRiyadh: 'Riyadh HQ',
+      camWest: 'Western Corridor'
     },
     ar: {
       brandTag: 'مسرّع مكتب تحقيق الرؤية 2030',
@@ -298,7 +304,13 @@
       viewHorizon: 'أفق المملكة',
       viewKsa: 'تكبير المملكة',
       viewGlobe: 'الكرة كاملة',
-      globeAttribution: 'WebGL2 Globe · NASA Blue/Black Marble · Natural Earth · OpenStreetMap (ODbL)'
+      globeAttribution: 'WebGL2 Orbital Relief · NASA Blue Marble · Natural Earth · OpenStreetMap ODbL',
+      btnPresentMode: 'وضع العرض الحي',
+      secSankey: 'مخطط تدفق القيمة الكلي Sankey (الركائز ← البوابات ← المخرجات النهائية)',
+      secSankeySub: 'يتتبع 186.5 مليون ريال عبر الركائز الأربع حتى الأثر المدقق L5 وفجوة التدقيق وتسرب التنفيذ. اضغط على أي ركيزة للتصفية.',
+      camOrbital: 'نظرة مدارية للمملكة',
+      camRiyadh: 'القيادة المركزية - الرياض',
+      camWest: 'الممر الغربي والبحر الأحمر'
     }
   };
 

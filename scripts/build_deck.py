@@ -141,6 +141,192 @@ def svg_dag(inits: list) -> str:
     return "".join(out)
 
 
+def svg_harvey(pct: int, size: int = 15, color: str = "#0B2545") -> str:
+    r = size / 2 - 1.5
+    cx = cy = size / 2
+    inner = f'<circle cx="{cx}" cy="{cy}" r="{r:.1f}" fill="#FFFFFF" stroke="{color}" stroke-width="1.4"/>'
+    if pct >= 100:
+        inner = f'<circle cx="{cx}" cy="{cy}" r="{r:.1f}" fill="{color}" stroke="{color}" stroke-width="1.4"/>'
+    elif pct == 75:
+        inner += f'<path d="M{cx},{cy} L{cx},{cy-r} A{r},{r} 0 1,1 {cx-r},{cy} Z" fill="{color}"/>'
+    elif pct == 50:
+        inner += f'<path d="M{cx},{cy} L{cx},{cy-r} A{r},{r} 0 0,1 {cx},{cy+r} Z" fill="{color}"/>'
+    elif pct == 25:
+        inner += f'<path d="M{cx},{cy} L{cx},{cy-r} A{r},{r} 0 0,1 {cx+r},{cy} Z" fill="{color}"/>'
+    return f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" style="vertical-align:middle;display:inline-block;">{inner}</svg>'
+
+
+def svg_waterfall_mini(base: dict) -> str:
+    steps = base["waterfall"]
+    labels = {
+        "target": "Target",
+        "unapproved": "Unappr.",
+        "l3": "L3 Plan",
+        "leakage": "Leakage",
+        "l4": "L4 Run",
+        "auditGap": "Pending",
+        "l5": "L5 Audit",
+    }
+    max_v = 210.0
+    w, h = 380, 175
+    pl, pr, pt, pb = 14, 12, 22, 28
+    cw, ch = w - pl - pr, h - pt - pb
+    sw = cw / len(steps)
+    bw = 32
+
+    def yp(v):
+        return pt + ch - (max(0.0, v) / max_v) * ch
+
+    out = [f'<svg viewBox="0 0 {w} {h}" style="width:100%;height:auto;display:block;">']
+    for idx, st in enumerate(steps):
+        cx = pl + idx * sw + sw / 2
+        x = cx - bw / 2
+        top = yp(max(st["start"], st["end"]))
+        bot = yp(min(st["start"], st["end"]))
+        bh = max(3, bot - top)
+        col = "#0B2545"
+        if st["type"] == "delta":
+            col = "#B91C1C"
+        elif st["type"] == "subtotal":
+            col = "#1D4ED8"
+        elif st["type"] == "final":
+            col = "#0D6E5B"
+        if idx > 0:
+            prev = steps[idx - 1]
+            py = yp(prev["start"] if prev["type"] == "delta" else prev["end"])
+            px = pl + (idx - 1) * sw + sw / 2 + bw / 2
+            out.append(f'<line x1="{px:.1f}" y1="{py:.1f}" x2="{x:.1f}" y2="{py:.1f}" stroke="#CBD5E1" stroke-dasharray="2,2"/>')
+        out.append(f'<rect x="{x:.1f}" y="{top:.1f}" width="{bw}" height="{bh:.1f}" rx="3" fill="{col}"/>')
+        out.append(f'<text x="{cx:.1f}" y="{top-5:.1f}" text-anchor="middle" font-size="8.5" font-weight="700" fill="{col}">{st["value"]:.0f}M</text>')
+        out.append(f'<text x="{cx:.1f}" y="{h-10}" text-anchor="middle" font-size="8" font-weight="600" fill="#475569">{e(labels[st["key"]])}</text>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def svg_sankey(base: dict) -> str:
+    k = base["kpis"]
+    pillars = base["pillars"]
+    w, h = 940, 235
+    lx, mx, rx = 185, 465, 755
+    nw = 18
+    p_flows = []
+    for p in pillars:
+        l5 = sum(i["l5AuditedM"] for i in p["initiatives"])
+        l4p = sum(max(0.0, i["l4RunRateM"] - i["l5AuditedM"]) for i in p["initiatives"])
+        leak = max(0.0, p["targetM"] - l5 - l4p)
+        p_flows.append({"id": p["id"], "name": p["name_en"], "total": p["targetM"], "l5": l5, "l4p": l4p, "leak": leak})
+
+    total_m = max(1.0, k["targetTotalM"])
+    usable_h = h - 42
+    scale = (usable_h - 36) / total_m
+
+    mid_nodes = [
+        {"key": "l5", "label": "L5 Finance-Audited", "val": k["l5TotalM"], "col": "#0D6E5B"},
+        {"key": "l4p", "label": "L4 Active (Audit Backlog)", "val": k["pendingAuditGapM"], "col": "#1D4ED8"},
+        {"key": "leak", "label": "Unapproved & Slippage", "val": round(total_m - k["l5TotalM"] - k["pendingAuditGapM"], 1), "col": "#B91C1C"},
+    ]
+    out_nodes = [
+        {"key": "locked", "label": f"Locked Value ({k['realizationRatePct']}%)", "val": k["l5TotalM"], "col": "#0D6E5B"},
+        {"key": "recov", "label": f"Recoverable Pool ({100 - float(k['realizationRatePct']):.0f}%)", "val": round(total_m - k["l5TotalM"], 1), "col": "#B45309"},
+    ]
+
+    p_pos = {}
+    cy = 18.0
+    p_cols = ["#0D6E5B", "#1D4ED8", "#0B2545", "#B45309"]
+    for idx, pf in enumerate(p_flows):
+        bh = max(14.0, pf["total"] * scale)
+        p_pos[pf["id"]] = {"y": cy, "h": bh, "cur": cy, "col": p_cols[idx % 4], "pf": pf}
+        cy += bh + 12.0
+
+    m_pos = {}
+    cy = 18.0
+    for mn in mid_nodes:
+        bh = max(16.0, mn["val"] * scale)
+        m_pos[mn["key"]] = {"y": cy, "h": bh, "inCur": cy, "outCur": cy, "col": mn["col"], "mn": mn}
+        cy += bh + 15.0
+
+    o_pos = {}
+    cy = 24.0
+    for on in out_nodes:
+        bh = max(20.0, on["val"] * scale)
+        o_pos[on["key"]] = {"y": cy, "h": bh, "cur": cy, "col": on["col"], "on": on}
+        cy += bh + 20.0
+
+    def ribbon(x0, y0, h0, x1, y1, h1, col, op=0.28):
+        mx1, mx2 = x0 + (x1 - x0) * 0.45, x1 - (x1 - x0) * 0.45
+        d = f"M{x0:.1f},{y0:.1f} C{mx1:.1f},{y0:.1f} {mx2:.1f},{y1:.1f} {x1:.1f},{y1:.1f} L{x1:.1f},{y1+h1:.1f} C{mx2:.1f},{y1+h1:.1f} {mx1:.1f},{y0+h0:.1f} {x0:.1f},{y0+h0:.1f} Z"
+        return f'<path d="{d}" fill="{col}" fill-opacity="{op}"/>'
+
+    out = [f'<svg viewBox="0 0 {w} {h}" style="width:100%;height:auto;display:block;">']
+    for pf in p_flows:
+        sp = p_pos[pf["id"]]
+        for mkey, val in [("l5", pf["l5"]), ("l4p", pf["l4p"]), ("leak", pf["leak"])]:
+            if val <= 0.1:
+                continue
+            mp = m_pos[mkey]
+            rh = max(2.5, val * scale)
+            out.append(ribbon(lx + nw, sp["cur"], rh, mx, mp["inCur"], rh, mp["col"], 0.28))
+            sp["cur"] += rh
+            mp["inCur"] += rh
+
+    for mkey, okey in [("l5", "locked"), ("l4p", "recov"), ("leak", "recov")]:
+        mp, op = m_pos[mkey], o_pos[okey]
+        rh = mp["h"]
+        out.append(ribbon(mx + nw, mp["outCur"], rh, rx, op["cur"], rh, mp["col"], 0.28))
+        mp["outCur"] += rh
+        op["cur"] += rh
+
+    for pf in p_flows:
+        sp = p_pos[pf["id"]]
+        short_name = pf["name"][:24] + ("…" if len(pf["name"]) > 24 else "")
+        out.append(f'<rect x="{lx}" y="{sp["y"]:.1f}" width="{nw}" height="{sp["h"]:.1f}" rx="4" fill="{sp["col"]}"/>')
+        out.append(f'<text x="{lx-8}" y="{sp["y"]+sp["h"]/2-2:.1f}" text-anchor="end" font-size="9.5" font-weight="700" fill="#0F172A">{pf["id"]} · {e(short_name)}</text>')
+        out.append(f'<text x="{lx-8}" y="{sp["y"]+sp["h"]/2+10:.1f}" text-anchor="end" font-size="8.5" fill="#475569">SAR {pf["total"]:.1f}M</text>')
+
+    for mn in mid_nodes:
+        mp = m_pos[mn["key"]]
+        my = mp["y"] + mp["h"] / 2
+        out.append(f'<rect x="{mx}" y="{mp["y"]:.1f}" width="{nw}" height="{mp["h"]:.1f}" rx="4" fill="{mp["col"]}"/>')
+        out.append(f'<rect x="{mx+nw/2-74:.1f}" y="{my-15:.1f}" width="148" height="30" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#CBD5E1"/>')
+        out.append(f'<text x="{mx+nw/2}" y="{my-2:.1f}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0B2545">{e(mn["label"])}</text>')
+        out.append(f'<text x="{mx+nw/2}" y="{my+10:.1f}" text-anchor="middle" font-size="9" font-weight="700" fill="{mp["col"]}">SAR {mn["val"]:.1f}M</text>')
+
+    for on in out_nodes:
+        op = o_pos[on["key"]]
+        out.append(f'<rect x="{rx}" y="{op["y"]:.1f}" width="{nw}" height="{op["h"]:.1f}" rx="4" fill="{op["col"]}"/>')
+        out.append(f'<text x="{rx+nw+8}" y="{op["y"]+op["h"]/2-2:.1f}" text-anchor="start" font-size="10" font-weight="700" fill="#0F172A">{e(on["label"])}</text>')
+        out.append(f'<text x="{rx+nw+8}" y="{op["y"]+op["h"]/2+10:.1f}" text-anchor="start" font-size="9.5" font-weight="700" fill="{op["col"]}">SAR {on["val"]:.1f}M</text>')
+
+    out.append("</svg>")
+    return "".join(out)
+
+
+def svg_chevrons() -> str:
+    w, h = 920, 48
+    waves = [
+        ("WAVE 1 · DAYS 1–30", "Stabilize & Certify Quick Wins", "#0D6E5B"),
+        ("WAVE 2 · DAYS 31–60", "Recover Leakage & Scale ADKAR", "#1D4ED8"),
+        ("WAVE 3 · DAYS 61–90", "Institutionalize FY2027 Cadence", "#0B2545"),
+    ]
+    cw = 296
+    gap = 12
+    out = [f'<svg viewBox="0 0 {w} {h}" style="width:100%;height:auto;display:block;margin-bottom:4px;">']
+    for idx, (tag, sub, col) in enumerate(waves):
+        x = idx * (cw + gap)
+        tip = 16
+        pts = (
+            f"{x},0 {x+cw},0 {x+cw+tip},{h/2} {x+cw},{h} {x},{h}"
+            if idx == 0 else
+            f"{x},0 {x+cw},0 {x+cw+tip},{h/2} {x+cw},{h} {x},{h} {x+tip},{h/2}"
+        )
+        out.append(f'<polygon points="{pts}" fill="{col}"/>')
+        tx = x + (22 if idx == 0 else 32)
+        out.append(f'<text x="{tx}" y="19" font-size="10" font-weight="700" fill="#FFFFFF">{e(tag)}</text>')
+        out.append(f'<text x="{tx}" y="35" font-size="9.5" fill="#E2E8F0">{e(sub)}</text>')
+    out.append("</svg>")
+    return "".join(out)
+
+
 def slide_wrap(num: int, kicker: str, title: str, body: str) -> str:
     return f"""
     <section class="slide">
@@ -178,12 +364,16 @@ def build_html(data: dict, models: dict) -> str:
     }
     .slide:last-child { page-break-after: auto; }
     .cover {
-      background-color: #0B2545;
-      background-image: linear-gradient(96deg, rgba(11, 37, 69, 0.94) 0%, rgba(11, 37, 69, 0.80) 56%, rgba(13, 110, 91, 0.56) 100%), url('../assets/hero-riyadh-vro.jpg');
+      background-color: #061326;
+      background-image: linear-gradient(96deg, rgba(6, 19, 38, 0.94) 0%, rgba(6, 19, 38, 0.74) 54%, rgba(6, 19, 38, 0.24) 100%), url('../assets/earth-orbital-capture.jpg');
       background-size: cover;
       background-position: center;
-      color: #FFFFFF; justify-content: center; padding: 20mm 22mm;
+      color: #FFFFFF; justify-content: space-between; padding: 18mm 22mm 14mm;
     }
+    .cover-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    .cover-kpi { background: rgba(11, 37, 69, 0.72); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 8px; padding: 8px 12px; }
+    .cover-kpi small { display: block; font-size: 7.5pt; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.05em; }
+    .cover-kpi strong { font-size: 14pt; color: #FFFFFF; }
     .cover-tag { display: inline-block; padding: 4px 12px; border: 1px solid rgba(255,255,255,0.35); border-radius: 999px; font-size: 11pt; font-weight: 600; margin-bottom: 14px; color: #E2E8F0; }
     .cover h1 { font-size: 32pt; line-height: 1.15; margin: 0 0 12px; font-weight: 700; max-width: 85%; }
     .cover p { font-size: 14pt; color: #CBD5E1; max-width: 78%; line-height: 1.5; margin: 0 0 28px; }
@@ -222,105 +412,130 @@ def build_html(data: dict, models: dict) -> str:
     # Slide 1: Cover
     slides.append(f"""
     <section class="slide cover">
-      <div>
+      <div style="margin-top:8mm;">
         <div class="cover-tag">VISION 2030 VRO DELIVERY ACCELERATOR · EXECUTIVE STEERCO PACK</div>
         <h1>Closing the Strategy-to-Execution Gap in Saudi Public Entities</h1>
         <p>A stage-gated (L0–L5) value assurance framework, dependency cascade simulator, and 16-directorate ADKAR adoption tracker built on an illustrative SAR {k['targetTotalM']:.1f}M transformation portfolio.</p>
+      </div>
+      <div>
+        <div class="cover-kpis">
+          <div class="cover-kpi"><small>Target Annual Value</small><strong class="num">SAR {k['targetTotalM']:.1f}M</strong></div>
+          <div class="cover-kpi"><small>L4 Active Run-Rate</small><strong class="num">SAR {k['l4TotalM']:.1f}M ({k['runRateCoveragePct']}%)</strong></div>
+          <div class="cover-kpi"><small>L5 Finance-Audited</small><strong class="num" style="color:#34D399;">SAR {k['l5TotalM']:.1f}M ({k['realizationRatePct']}%)</strong></div>
+          <div class="cover-kpi"><small>Portfolio Target ROI</small><strong class="num">{k['portfolioRoi']:.2f}x</strong></div>
+        </div>
         <div class="cover-meta">
           <div><strong>Prepared by</strong><br>Abdulaziz Auqab Alharbi</div>
-          <div><strong>Date</strong><br>December 2026</div>
-          <div><strong>Portfolio Scope</strong><br>4 Pillars · 15 Initiatives · 16 Directorates</div>
-          <div><strong>Portfolio Links</strong><br>abdulaziz-auqab.github.io/project</div>
+          <div><strong>Profile</strong><br>Business Administration Graduate · KSA Ops &amp; PMO</div>
+          <div><strong>Scope</strong><br>4 Pillars · 15 Initiatives · 16 Directorates</div>
+          <div><strong>Visual</strong><br>Conceptual Visual · WebGL2 Orbital Relief (NASA Blue Marble)</div>
         </div>
       </div>
     </section>
     """)
 
-    # Slide 2: Executive Summary (SCQA)
+    # Slide 2: Executive Tear Sheet (SCQA + Mini Waterfall + Priorities)
     s2_body = f"""
     <div class="grid-4">
-      <div class="box box-navy"><div style="font-size:9pt;color:#475569;font-weight:600;">Target Annual Value</div><div class="big-num num">SAR {k['targetTotalM']:.1f}M</div><div style="font-size:8.5pt;color:#64748B;">Across 4 MECE Pillars &amp; 15 Initiatives</div></div>
-      <div class="box box-navy"><div style="font-size:9pt;color:#475569;font-weight:600;">L4 Active Run-Rate</div><div class="big-num num">SAR {k['l4TotalM']:.1f}M</div><div style="font-size:8.5pt;color:#64748B;">{k['runRateCoveragePct']}% of Target currently live</div></div>
-      <div class="box box-emerald"><div style="font-size:9pt;color:#475569;font-weight:600;">L5 Finance-Audited</div><div class="big-num num" style="color:#0D6E5B;">SAR {k['l5TotalM']:.1f}M</div><div style="font-size:8.5pt;color:#64748B;">{k['realizationRatePct']}% verified realization</div></div>
-      <div class="box box-crimson"><div style="font-size:9pt;color:#475569;font-weight:600;">Baseline Value at Risk</div><div class="big-num num" style="color:#B91C1C;">SAR {k['baseValueAtRiskM']:.1f}M</div><div style="font-size:8.5pt;color:#64748B;">{k['ragCounts'].get('Red',0)} Critical Red blockers</div></div>
+      <div class="box box-navy"><div style="font-size:8.5pt;color:#475569;font-weight:600;">Target Annual Value</div><div class="big-num num">SAR {k['targetTotalM']:.1f}M</div><div style="font-size:8pt;color:#64748B;">Across 4 MECE Pillars &amp; 15 Initiatives</div></div>
+      <div class="box box-navy"><div style="font-size:8.5pt;color:#475569;font-weight:600;">L4 Active Run-Rate</div><div class="big-num num">SAR {k['l4TotalM']:.1f}M</div><div style="font-size:8pt;color:#64748B;">{k['runRateCoveragePct']}% of Target currently live</div></div>
+      <div class="box box-emerald"><div style="font-size:8.5pt;color:#475569;font-weight:600;">L5 Finance-Audited</div><div class="big-num num" style="color:#0D6E5B;">SAR {k['l5TotalM']:.1f}M</div><div style="font-size:8pt;color:#64748B;">{k['realizationRatePct']}% verified realization</div></div>
+      <div class="box box-crimson"><div style="font-size:8.5pt;color:#475569;font-weight:600;">Baseline Value at Risk</div><div class="big-num num" style="color:#B91C1C;">SAR {k['baseValueAtRiskM']:.1f}M</div><div style="font-size:8pt;color:#64748B;">{k['ragCounts'].get('Red',0)} Critical Red blockers</div></div>
     </div>
-    <div class="grid-2-eq" style="margin-top:4px;">
+    <div style="display:grid;grid-template-columns:1.1fr 1.05fr 1fr;gap:11px;margin-top:2px;flex:1;">
       <div class="box-white">
-        <h3 style="margin:0 0 6px;color:#0B2545;font-size:11pt;">SCQA Framing</h3>
-        <ul class="clean">
-          <li><strong>Situation:</strong> The entity committed SAR {k['l3TotalM']:.1f}M across 15 initiatives spanning digital delivery, procurement cost-out, 16-region workforce operations, and GRC.</li>
-          <li><strong>Complication:</strong> Despite {k['runRateCoveragePct']}% active L4 run-rate, SAR {k['pendingAuditGapM']:.1f}M sits unaudited and 3 upstream bottlenecks threaten downstream KPIs.</li>
-          <li><strong>Question:</strong> Which L0–L5 controls, bottleneck interventions, and regional ADKAR waves maximize verified FY2027 value?</li>
-          <li><strong>Answer:</strong> Unblock INIT-02/07 ERP integration, enforce L5 audit cadence on L4 assets, and deploy change champions to 4 lagging regions.</li>
+        <h3 style="margin:0 0 6px;color:#0B2545;font-size:10.5pt;">SCQA Framing</h3>
+        <ul class="clean" style="font-size:8.8pt;">
+          <li><strong>Situation:</strong> Entity committed SAR {k['l3TotalM']:.1f}M across 15 initiatives spanning digital, procurement, workforce, and GRC.</li>
+          <li><strong>Complication:</strong> Despite {k['runRateCoveragePct']}% active L4 run-rate, SAR {k['pendingAuditGapM']:.1f}M sits unaudited and 3 Red bottlenecks threaten downstream KPIs.</li>
+          <li><strong>Question:</strong> Which L0–L5 controls and regional ADKAR waves maximize verified FY2027 value?</li>
+          <li><strong>Answer:</strong> Unblock INIT-02/07 ERP links, close L4→L5 audits, and deploy coaching to 4 lagging regions.</li>
         </ul>
       </div>
+      <div class="box-white" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <h3 style="margin:0 0 4px;color:#0B2545;font-size:10.5pt;">Executive Tear Sheet · Value Bridge (SAR M)</h3>
+        {svg_waterfall_mini(base)}
+        <div style="font-size:8pt;color:#475569;border-top:1px solid #E2E8F0;padding-top:5px;">Only <strong>{k['realizationRatePct']}%</strong> is P&amp;L-certified today; <strong>SAR {k['pendingAuditGapM']:.1f}M</strong> sits one audit away in L4.</div>
+      </div>
       <div class="box-white">
-        <h3 style="margin:0 0 6px;color:#0B2545;font-size:11pt;">3 Immediate SteerCo Priorities</h3>
-        <ul class="clean">
-          <li><strong>1. Fast-Track L5 Finance Sign-Off (SAR {k['pendingAuditGapM']:.1f}M):</strong> Complete verification on L4-ready assets (INIT-03, INIT-06, INIT-02) within 30 days.</li>
-          <li><strong>2. Break Upstream Tech &amp; Compliance Bottlenecks:</strong> Assign dedicated ERP integration sprint to INIT-07 and issue digital-only routing circular for INIT-02.</li>
-          <li><strong>3. Close Regional ADKAR Gap:</strong> Target Ability &amp; Reinforcement (&lt;55) in Northern Borders, Najran, Al Jawf, and Jazan.</li>
+        <h3 style="margin:0 0 6px;color:#0B2545;font-size:10.5pt;">Top 3 SteerCo Decisions Today</h3>
+        <ul class="clean" style="font-size:8.8pt;">
+          <li><strong>1. Fast-Track L5 Audit (SAR {k['pendingAuditGapM']:.1f}M):</strong> Certify L4-ready assets (INIT-03, INIT-06, INIT-02) within 30 days.</li>
+          <li><strong>2. Break Tech Bottlenecks:</strong> Mandate dedicated ERP sprint for INIT-07 and paper-retirement circular for INIT-02.</li>
+          <li><strong>3. Close Regional ADKAR Gap:</strong> Deploy hands-on Ability coaching (&lt;55) to Northern Borders, Najran, Al Jawf, and Jazan.</li>
         </ul>
       </div>
     </div>
     """
-    slides.append(slide_wrap(2, "Executive Summary · Answer-First", f"SAR {k['l4TotalM']:.1f}M is in active L4 run-rate, but unlocking SAR {k['pendingAuditGapM']:.1f}M pending audit requires clearing 3 bottlenecks", s2_body))
+    slides.append(slide_wrap(2, "Executive Tear Sheet · Answer-First", f"SAR {k['l4TotalM']:.1f}M is in active L4 run-rate, but unlocking SAR {k['pendingAuditGapM']:.1f}M pending audit requires clearing 3 bottlenecks", s2_body))
 
-    # Slide 3: Execution Gap Diagnostic
+    # Slide 3: End-to-End Portfolio Value Flow Sankey & Leakage Diagnostic
     s3_body = f"""
+    <div class="box-white" style="padding:8px 12px;">
+      <div style="font-size:9.5pt;font-weight:700;color:#0B2545;margin-bottom:2px;">End-to-End Portfolio Value Flow Sankey (4 MECE Pillars → Stage Gates → P&amp;L Outcomes)</div>
+      {svg_sankey(base)}
+    </div>
     <div class="grid-3">
-      <div class="box box-crimson">
-        <h3 style="margin:0 0 6px;color:#B91C1C;font-size:11pt;">Gap 1: Unapproved Pipeline Haircut</h3>
-        <div class="big-num num" style="color:#B91C1C;">SAR {k['unapprovedGapM']:.1f}M</div>
-        <p style="font-size:9pt;color:#475569;margin:4px 0 0;">Initiatives stuck at L1–L2 (INIT-08 LCGPA, INIT-15 Facilities) or scoped down at L3 without locked business cases.</p>
+      <div class="box box-crimson" style="padding:8px 11px;">
+        <h3 style="margin:0 0 3px;color:#B91C1C;font-size:10pt;">Leak 1: Unapproved L1–L2 (SAR {k['unapprovedGapM']:.1f}M)</h3>
+        <p style="font-size:8.5pt;color:#475569;margin:0;">Initiatives stuck pre-charter (INIT-08 LCGPA, INIT-15 Facilities) without locked finance baselines.</p>
       </div>
-      <div class="box box-amber">
-        <h3 style="margin:0 0 6px;color:#B45309;font-size:11pt;">Gap 2: Execution &amp; Delay Leakage</h3>
-        <div class="big-num num" style="color:#B45309;">SAR {k['executionLeakageM']:.1f}M</div>
-        <p style="font-size:9pt;color:#475569;margin:4px 0 0;">L3-committed initiatives stalled by ERP API dependency (INIT-07, 3m delay), PDPL clearance (INIT-04), and regional telemetry gaps (INIT-14).</p>
+      <div class="box box-amber" style="padding:8px 11px;">
+        <h3 style="margin:0 0 3px;color:#B45309;font-size:10pt;">Leak 2: Execution Slippage (SAR {k['executionLeakageM']:.1f}M)</h3>
+        <p style="font-size:8.5pt;color:#475569;margin:0;">L3-committed assets stalled by ERP API dependency (INIT-07), PDPL clearance (INIT-04), &amp; telemetry gaps.</p>
       </div>
-      <div class="box box-navy">
-        <h3 style="margin:0 0 6px;color:#0B2545;font-size:11pt;">Gap 3: Unaudited Run-Rate</h3>
-        <div class="big-num num">SAR {k['pendingAuditGapM']:.1f}M</div>
-        <p style="font-size:9pt;color:#475569;margin:4px 0 0;">Value operationalized in 5 L4 initiatives without formal Finance L5 sign-off, creating reporting credibility risk at SteerCo.</p>
+      <div class="box box-navy" style="padding:8px 11px;">
+        <h3 style="margin:0 0 3px;color:#0B2545;font-size:10pt;">Leak 3: Unaudited L4 Backlog (SAR {k['pendingAuditGapM']:.1f}M)</h3>
+        <p style="font-size:8.5pt;color:#475569;margin:0;">Value operationalized in 5 L4 initiatives awaiting Finance L5 sign-off for SteerCo credibility.</p>
       </div>
-    </div>
-    <div class="box-white" style="margin-top:4px;">
-      <h3 style="margin:0 0 6px;color:#0B2545;font-size:10.5pt;">Root-Cause Comparison: Traditional PMO vs. Stage-Gated VRO Accelerator</h3>
-      <table>
-        <thead><tr><th>Dimension</th><th>Legacy Reporting PMO</th><th>VRO Stage-Gate Accelerator</th></tr></thead>
-        <tbody>
-          <tr><td><strong>Value Tracking</strong></td><td>Self-reported % completion (watermelons: green outside, red inside)</td><td>Finance-audited L0–L5 gates; zero value counted until P&amp;L verified at L5</td></tr>
-          <tr><td><strong>Dependencies</strong></td><td>Static spreadsheet dates with blind spots</td><td>Directed Acyclic Graph (DAG) with automatic delay-cascade stress testing</td></tr>
-          <tr><td><strong>Regional Rollout</strong></td><td>One-size-fits-all circulars from Riyadh HQ</td><td>16-directorate ADKAR matrix isolating exact blocking stage per region</td></tr>
-        </tbody>
-      </table>
     </div>
     """
-    slides.append(slide_wrap(3, "Diagnostic · Root Causes", "Three structural leaks explain why SAR 128.5M of target value is not yet Finance-audited at L5", s3_body))
+    slides.append(slide_wrap(3, "Value Flow Diagnostic · Sankey", f"Sankey attribution reveals why SAR {k['targetTotalM'] - k['l5TotalM']:.1f}M (69%) sits in recoverable pools across three leakage buckets", s3_body))
 
-    # Slide 4: Target VRO Operating Model
-    s4_body = """
-    <div class="grid-4">
-      <div class="box box-navy"><h3 style="margin:0 0 6px;font-size:10.5pt;color:#0B2545;">1. Executive SteerCo</h3><p style="font-size:8.8pt;color:#334155;">Bi-weekly 45-min decision forum. Approves L3 charters, resolves Red escalations, and enforces cross-department circulars.</p></div>
-      <div class="box box-emerald"><h3 style="margin:0 0 6px;font-size:10.5pt;color:#0D6E5B;">2. VRO Delivery Hub</h3><p style="font-size:8.8pt;color:#334155;">Weekly gate-keeping, DAG bottleneck tracking, RAID management, and Flash Report synthesis with zero manual consolidation.</p></div>
-      <div class="box box-navy"><h3 style="margin:0 0 6px;font-size:10.5pt;color:#0B2545;">3. Finance &amp; Audit Partner</h3><p style="font-size:8.8pt;color:#334155;">Independent baseline validation at L2 and rigorous hard-dollar / FTE reallocation audit before unlocking L5 status.</p></div>
-      <div class="box box-amber"><h3 style="margin:0 0 6px;font-size:10.5pt;color:#B45309;">4. 16 Regional Focal Points</h3><p style="font-size:8.8pt;color:#334155;">Named change champions across all 16 Saudi directorates owning local ADKAR execution and weekly telemetry hygiene.</p></div>
-    </div>
-    <div class="box-white" style="margin-top:6px;">
-      <h3 style="margin:0 0 6px;color:#0B2545;font-size:10.5pt;">Weekly Governance Drumbeat</h3>
-      <table>
-        <thead><tr><th>Cadence</th><th>Forum</th><th>Key Inputs</th><th>Mandatory Output / Decision</th></tr></thead>
-        <tbody>
-          <tr><td><strong>Monday</strong></td><td>Regional Telemetry Sync</td><td>16-directorate ADKAR &amp; operational feeds</td><td>Flag regional blocking stage (&lt;60) and data anomalies</td></tr>
-          <tr><td><strong>Wednesday</strong></td><td>VRO Working Review</td><td>Initiative milestones, RAID updates, DAG shifts</td><td>Update RAG status; trigger cascade stress test if delay &gt;1m</td></tr>
-          <tr><td><strong>Thursday</strong></td><td>SteerCo Flash Distribution</td><td>1-page automated Flash Report (max 3 asks)</td><td>Written pre-read distributed 48h before Executive SteerCo</td></tr>
-          <tr><td><strong>Monthly</strong></td><td>Finance L5 Value Audit</td><td>L4 run-rate logs vs. GL / payroll baselines</td><td>Promote verified savings to L5 or open leakage remediation</td></tr>
-        </tbody>
-      </table>
+    # Slide 4: Target VRO Operating Model & Governance Maturity (Harvey Balls)
+    s4_body = f"""
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="grid-2-eq" style="gap:8px;">
+          <div class="box box-navy" style="padding:8px 10px;"><h3 style="margin:0 0 3px;font-size:9.5pt;color:#0B2545;">1. Executive SteerCo</h3><p style="font-size:8.2pt;color:#334155;margin:0;">Bi-weekly 45-min forum approving L3 charters and resolving Red escalations.</p></div>
+          <div class="box box-emerald" style="padding:8px 10px;"><h3 style="margin:0 0 3px;font-size:9.5pt;color:#0D6E5B;">2. VRO Delivery Hub</h3><p style="font-size:8.2pt;color:#334155;margin:0;">Weekly gate-keeping, DAG tracking, RAID control, and automated Flash synthesis.</p></div>
+          <div class="box box-navy" style="padding:8px 10px;"><h3 style="margin:0 0 3px;font-size:9.5pt;color:#0B2545;">3. Finance Audit Partner</h3><p style="font-size:8.2pt;color:#334155;margin:0;">Independent L2 baseline validation and P&amp;L audit before L5 sign-off.</p></div>
+          <div class="box box-amber" style="padding:8px 10px;"><h3 style="margin:0 0 3px;font-size:9.5pt;color:#B45309;">4. 16 Focal Points</h3><p style="font-size:8.2pt;color:#334155;margin:0;">Named regional champions owning ADKAR execution and weekly telemetry hygiene.</p></div>
+        </div>
+        <div class="box-white" style="padding:8px 10px;">
+          <h3 style="margin:0 0 5px;color:#0B2545;font-size:9.5pt;">Weekly Governance Drumbeat</h3>
+          <table style="font-size:8.2pt;">
+            <thead><tr><th>Cadence</th><th>Forum</th><th>Mandatory Output</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Mon</strong></td><td>Regional Telemetry Sync</td><td>Isolate regional ADKAR blocking stage (&lt;60)</td></tr>
+              <tr><td><strong>Wed</strong></td><td>VRO Working Review</td><td>Update RAG &amp; rerun DAG cascade stress test</td></tr>
+              <tr><td><strong>Thu</strong></td><td>SteerCo Flash Pre-Read</td><td>1-page Brief distributed 48h prior (max 3 asks)</td></tr>
+              <tr><td><strong>Monthly</strong></td><td>Finance L5 Value Audit</td><td>Promote verified L4 run-rate to L5 against GL</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="box-white" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <h3 style="margin:0 0 8px;color:#0B2545;font-size:10.5pt;">Operating Model Maturity Scorecard (Harvey Balls)</h3>
+          <table style="font-size:8.6pt;">
+            <thead><tr><th>Governance Capability</th><th style="text-align:center;">Legacy PMO</th><th style="text-align:center;">VRO Target</th><th>Primary Audit Proof</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Benefit Verification (L0–L5)</strong></td><td style="text-align:center;">{svg_harvey(25, 16, '#B91C1C')}</td><td style="text-align:center;">{svg_harvey(100, 16, '#0D6E5B')}</td><td>Finance GL / payroll reconciliation</td></tr>
+              <tr><td><strong>Dependency Risk (BFS DAG)</strong></td><td style="text-align:center;">{svg_harvey(25, 16, '#B45309')}</td><td style="text-align:center;">{svg_harvey(100, 16, '#0D6E5B')}</td><td>Automated ripple &amp; VaR stress test</td></tr>
+              <tr><td><strong>16-Region Change Adoption</strong></td><td style="text-align:center;">{svg_harvey(50, 16, '#B45309')}</td><td style="text-align:center;">{svg_harvey(75, 16, '#0B2545')}</td><td>Weekly 5-stage ADKAR telemetry</td></tr>
+              <tr><td><strong>Procurement LCGPA &amp; P2P</strong></td><td style="text-align:center;">{svg_harvey(25, 16, '#B91C1C')}</td><td style="text-align:center;">{svg_harvey(75, 16, '#0B2545')}</td><td>ERP 3-way match &amp; contract compliance</td></tr>
+              <tr><td><strong>SteerCo Decision Velocity</strong></td><td style="text-align:center;">{svg_harvey(50, 16, '#B45309')}</td><td style="text-align:center;">{svg_harvey(100, 16, '#0D6E5B')}</td><td>Top-3 Escalation SLA (&lt;14 days)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="box" style="padding:8px 10px;font-size:8.2pt;color:#334155;">
+          <strong>Harvey Legend:</strong> {svg_harvey(100, 13, '#0D6E5B')} Fully Institutionalized &nbsp;·&nbsp; {svg_harvey(75, 13, '#0B2545')} Scaling Wave &nbsp;·&nbsp; {svg_harvey(50, 13, '#B45309')} Partial / Siloed &nbsp;·&nbsp; {svg_harvey(25, 13, '#B91C1C')} Ad-Hoc / Gap
+        </div>
+      </div>
     </div>
     """
-    slides.append(slide_wrap(4, "Target Operating Model", "A four-tier governance cadence links Riyadh SteerCo decisions directly to 16 regional focal points", s4_body))
+    slides.append(slide_wrap(4, "Target Operating Model · Maturity Matrix", "A four-tier governance cadence with Finance gate-keeping lifts VRO maturity from ad-hoc reporting to P&L assurance", s4_body))
 
     # Slide 5: L0-L5 Stage-Gate Framework
     gate_rows = []
@@ -430,7 +645,7 @@ def build_html(data: dict, models: dict) -> str:
     """
     slides.append(slide_wrap(10, "RAID Escalations · SteerCo Asks", "Five severity 16–25 items require executive intervention; resolving top 3 unlocks SAR 28.0M in stalled L3–L4 value", s10_body))
 
-    # Slide 11: 16-Region ADKAR Matrix
+    # Slide 11: 16-Region Orbital Footprint & ADKAR Matrix
     reg_rows_l = []
     reg_rows_r = []
     for idx, reg in enumerate(regions):
@@ -441,58 +656,77 @@ def build_html(data: dict, models: dict) -> str:
             reg_rows_l.append(row)
         else:
             reg_rows_r.append(row)
+    top3 = sorted(regions, key=lambda r: r["avgScore"], reverse=True)[:3]
+    bot3 = sorted(regions, key=lambda r: r["avgScore"])[:3]
+    leaders_txt = " · ".join(f"{e(r['name_en'])} (<strong>{r['avgScore']}</strong>)" for r in top3)
+    hotspots_txt = " · ".join(f"{e(r['name_en'])} (<strong>{r['avgScore']}</strong>)" for r in bot3)
     s11_body = f"""
-    <div class="grid-2-eq">
-      <table><thead><tr><th>Directorate</th><th>A</th><th>D</th><th>K</th><th>Ab</th><th>R</th><th>Avg</th><th>Blocker</th></tr></thead><tbody>{''.join(reg_rows_l)}</tbody></table>
-      <table><thead><tr><th>Directorate</th><th>A</th><th>D</th><th>K</th><th>Ab</th><th>R</th><th>Avg</th><th>Blocker</th></tr></thead><tbody>{''.join(reg_rows_r)}</tbody></table>
-    </div>
-    <div style="display:grid;grid-template-columns:2.4fr 1fr;gap:12px;align-items:stretch;">
-      <div class="box"><strong>Key Insight:</strong> Across all 16 Saudi directorates, <strong>Awareness (72–94)</strong> and <strong>Desire (62–91)</strong> are high, but <strong>Ability &amp; Reinforcement</strong> drop below 55 in Jazan, Najran, Al Baha, Al Jawf, and Northern Borders — calling for hands-on coaching rather than more awareness emails.</div>
-      <div style="border-radius:8px;overflow:hidden;border:1px solid #CBD5E1;height:25mm;position:relative;">
-        <img src="../assets/saudi-regions-visual.jpg" alt="16 Saudi Regions Conceptual Visual" style="width:100%;height:100%;object-fit:cover;display:block;">
-        <span style="position:absolute;bottom:3px;right:5px;font-size:6.5pt;color:#E2E8F0;background:rgba(11,37,69,0.75);padding:1px 5px;border-radius:4px;">Conceptual Visual</span>
+    <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:12px;align-items:stretch;">
+      <div style="display:grid;grid-template-columns:1fr;gap:8px;">
+        <table style="font-size:8.2pt;"><thead><tr><th>Directorate (Top Half)</th><th>A</th><th>D</th><th>K</th><th>Ab</th><th>R</th><th>Avg</th><th>Blocker</th></tr></thead><tbody>{''.join(reg_rows_l)}</tbody></table>
+        <table style="font-size:8.2pt;"><thead><tr><th>Directorate (Bottom Half)</th><th>A</th><th>D</th><th>K</th><th>Ab</th><th>R</th><th>Avg</th><th>Blocker</th></tr></thead><tbody>{''.join(reg_rows_r)}</tbody></table>
+      </div>
+      <div class="box-white" style="display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px;">
+        <div style="position:relative;border-radius:8px;overflow:hidden;border:1px solid #CBD5E1;height:54mm;background:#061326;">
+          <img src="../assets/earth-orbital-capture.jpg" alt="KSA 16-Directorate Sunlit 3D Orbital Footprint" style="width:100%;height:100%;object-fit:cover;display:block;">
+          <span style="position:absolute;bottom:5px;right:7px;font-size:7pt;color:#E2E8F0;background:rgba(6,19,38,0.82);padding:2px 7px;border-radius:4px;">Conceptual Visual · Sunlit Orbital Relief</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+          <div class="box box-emerald" style="padding:7px 9px;font-size:8.2pt;">
+            <strong style="color:#0D6E5B;">Adoption Leaders (&ge;82)</strong><br>
+            {leaders_txt}
+          </div>
+          <div class="box box-crimson" style="padding:7px 9px;font-size:8.2pt;">
+            <strong style="color:#B91C1C;">Hotspot Interventions (&lt;60)</strong><br>
+            {hotspots_txt}
+          </div>
+        </div>
+        <div class="box" style="padding:7px 9px;font-size:8.2pt;margin-top:6px;">
+          <strong>Targeted Playbook:</strong> Awareness (72–94) is high nationwide, so deploy hands-on Ability coaching rather than circular emails.
+        </div>
       </div>
     </div>
     """
-    slides.append(slide_wrap(11, "Change Management · 16 Directorates", "ADKAR diagnostics pinpoint Ability & Reinforcement (<55) in 5 border/southern regions as the adoption bottleneck", s11_body))
+    slides.append(slide_wrap(11, "16-Directorate Footprint · ADKAR", "ADKAR diagnostics pinpoint Ability & Reinforcement (<55) in border/southern regions against Riyadh HQ benchmarks", s11_body))
 
-    # Slide 12: 90-Day Roadmap
-    s12_body = """
+    # Slide 12: 90-Day Chevron Roadmap
+    s12_body = f"""
+    {svg_chevrons()}
     <div class="grid-3">
       <div class="box box-emerald">
-        <div class="pill p-grn" style="margin-bottom:6px;">DAYS 1–30 · STABILIZE &amp; CERTIFY</div>
-        <h3 style="margin:0 0 8px;color:#0B2545;font-size:11pt;">Lock Quick-Win L5 Audits &amp; Unblock ERP</h3>
-        <ul class="clean">
+        <div class="pill p-grn" style="margin-bottom:5px;">DAYS 1–30 · STABILIZE &amp; CERTIFY</div>
+        <h3 style="margin:0 0 6px;color:#0B2545;font-size:10.5pt;">Lock Quick-Win L5 Audits &amp; Unblock ERP</h3>
+        <ul class="clean" style="font-size:8.8pt;">
           <li>Close Finance L5 audits on INIT-03 (Self-Service) and INIT-02 (Workflow) to book +SAR 27.5M verified impact.</li>
           <li>Issue binding executive circular retiring paper logbooks in final 3 directorates.</li>
           <li>Launch dedicated 3-week ERP API sprint for INIT-07 P2P automation.</li>
         </ul>
       </div>
       <div class="box box-navy">
-        <div class="pill p-nav" style="margin-bottom:6px;">DAYS 31–60 · SCALE &amp; REINFORCE</div>
-        <h3 style="margin:0 0 8px;color:#0B2545;font-size:11pt;">Deploy 16-Region ADKAR Wave &amp; KPI Hub</h3>
-        <ul class="clean">
-          <li>Deploy targeted hands-on Ability coaching in 5 lagging directorates (score &lt;55).</li>
+        <div class="pill p-nav" style="margin-bottom:5px;">DAYS 31–60 · RECOVER &amp; SCALE</div>
+        <h3 style="margin:0 0 6px;color:#0B2545;font-size:10.5pt;">Deploy 16-Region ADKAR Wave &amp; KPI Hub</h3>
+        <ul class="clean" style="font-size:8.8pt;">
+          <li>Deploy targeted hands-on Ability coaching in lagging directorates (Northern Borders 54.4, Najran 57.2).</li>
           <li>Connect live field telemetry from INIT-10 into Executive KPI Hub (INIT-14).</li>
           <li>Enforce ERP PO block on maverick spend &gt; SAR 25k under INIT-06.</li>
         </ul>
       </div>
       <div class="box box-amber">
-        <div class="pill p-amb" style="margin-bottom:6px;">DAYS 61–90 · INSTITUTIONALIZE</div>
-        <h3 style="margin:0 0 8px;color:#0B2545;font-size:11pt;">Promote L3 Pipeline &amp; Lock FY2027 Run-Rate</h3>
-        <ul class="clean">
+        <div class="pill p-amb" style="margin-bottom:5px;">DAYS 61–90 · INSTITUTIONALIZE</div>
+        <h3 style="margin:0 0 6px;color:#0B2545;font-size:10.5pt;">Promote L3 Pipeline &amp; Lock FY2027 Run-Rate</h3>
+        <ul class="clean" style="font-size:8.8pt;">
           <li>Graduate INIT-04 (GenAI Copilot), INIT-07, and INIT-14 through L4 operational gate.</li>
           <li>Present L3 business cases for INIT-08 (LCGPA) and INIT-15 (Facilities).</li>
           <li>Hand over automated SteerCo Flash Report cadence to permanent VRO team.</li>
         </ul>
       </div>
     </div>
-    <div class="box-white" style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;">
-      <div><strong>90-Day Target Outcome:</strong> Lift L5 Finance-Audited value from <strong>SAR 58.0M (31.1%)</strong> to <strong>SAR 115M+ (62%+)</strong> while eliminating all Red SteerCo blockers.</div>
+    <div class="box-white" style="margin-top:4px;display:flex;justify-content:space-between;align-items:center;">
+      <div style="font-size:9.2pt;"><strong>90-Day Target Outcome:</strong> Lift L5 Finance-Audited value from <strong>SAR 58.0M (31.1%)</strong> to <strong>SAR 115M+ (62%+)</strong> while eliminating all Red SteerCo blockers.</div>
       <div style="font-size:9pt;color:#0D6E5B;font-weight:700;">abdulaziz.au.alharbi@gmail.com</div>
     </div>
     """
-    slides.append(slide_wrap(12, "Implementation Roadmap · 90 Days", "A phased 90-day plan targets doubling L5 audited value to SAR 115M+ while closing regional adoption gaps", s12_body))
+    slides.append(slide_wrap(12, "Implementation Roadmap · 90 Days", "A three-wave chevron roadmap targets doubling L5 audited value to SAR 115M+ while closing regional adoption gaps", s12_body))
 
     return f"""<!doctype html>
 <html lang="en">
