@@ -4,7 +4,7 @@
   var STRINGS = {
     en: {
       brandTag: 'Vision 2030 VRO Accelerator',
-      syntheticBadge: 'Illustrative Synthetic Portfolio',
+      syntheticBadge: 'Illustrative / Synthetic KSA Dataset',
       btnFlashReport: 'SteerCo Flash Report',
       btnDeck: '12-Slide Executive Deck (PDF)',
       btnLang: 'العربية',
@@ -115,7 +115,7 @@
         'Dynamic RAG Escalation: Total delay >= 4 months or critical ADKAR drop (< 52) triggers Red escalation; >= 2 months triggers Amber.'
       ],
       authorCardTitle: 'Built by Abdulaziz Auqab Alharbi',
-      authorSummary: 'Business Administration graduate (Qassim University, 2026) combining 7 years of disciplined government operational governance with hands-on VRO/ADKAR delivery across 16 regional directorates and AI-enabled analytics.',
+      authorSummary: 'Bachelor of Business Administration (BBA), Qassim University · KSA Operations, PMO & Analytics — focused on stage-gated transformation delivery, executive reporting, and AI-enabled analytical tools.',
       flashTitle: 'Weekly SteerCo Flash Report',
       flashPrint: 'Print / Save 1-Page PDF',
       flashClose: 'Close',
@@ -128,7 +128,7 @@
     },
     ar: {
       brandTag: 'مسرّع مكتب تحقيق الرؤية 2030',
-      syntheticBadge: 'محفظة بيانات محاكاة استرشادية',
+      syntheticBadge: 'بيانات محاكاة استرشادية (Synthetic KSA Dataset)',
       btnFlashReport: 'تقرير اللجنة التوجيهية',
       btnDeck: 'العرض التنفيذي (12 شريحة PDF)',
       btnLang: 'English',
@@ -239,7 +239,7 @@
         'تصعيد الحالة تلقائياً: أي مبادرة يتجاوز تأخيرها 4 أشهر أو يهبط مؤشر ADKAR فيها دون 52 تتحول فوراً إلى حالة حرجة (أحمر).'
       ],
       authorCardTitle: 'إعداد وتطوير: عبدالعزيز عقاب الحربي',
-      authorSummary: 'خريج بكالوريوس إدارة أعمال (جامعة القصيم 2026) يجمع بين 7 سنوات من الانضباط والحوكمة التشغيلية الحكومية، وخبرة عملية في تطبيق نموذج ADKAR وإدارة المبادرات عبر 16 إدارة مناطقية وبناء أدوات التحليل والذكاء الاصطناعي.',
+      authorSummary: 'بكالوريوس إدارة أعمال (جامعة القصيم) · العمليات ومكتب إدارة المشاريع والتحليلات — يجمع بين حوكمة الأداء والتقارير التنفيذية وبناء أدوات التحول بالذكاء الاصطناعي.',
       flashTitle: 'التقرير الموجز الأسبوعي للجنة التوجيهية (SteerCo)',
       flashPrint: 'طباعة / حفظ كملف PDF من صفحة واحدة',
       flashClose: 'إغلاق',

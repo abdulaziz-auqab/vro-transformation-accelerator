@@ -10,7 +10,7 @@
 * **Recruiter Pitch, ATS CV Bullets & 60s Interview Story (EN/AR):** [`docs/RECRUITER_STORY_AR_EN.md`](docs/RECRUITER_STORY_AR_EN.md)
 * **Main Portfolio Website:** [abdulaziz-auqab.github.io/project](https://abdulaziz-auqab.github.io/project)
 
-> **Data Disclaimer:** All portfolio figures, initiative budgets, and regional ADKAR scores are **illustrative synthetic data** modeled on Saudi Vision 2030 Vision Realization Office (VRO) stage-gate practices. No confidential or proprietary government data is included.
+> **Data & Visual Disclaimer:** All portfolio figures, initiative budgets, and regional ADKAR scores are an **Illustrative / Synthetic KSA Dataset** (`بيانات محاكاة استرشادية`) modeled on Saudi Vision 2030 VRO stage-gate practices. No confidential or proprietary government data is included. Architectural and cartographic visuals in `assets/` are **Conceptual Visuals**.
 
 ---
 
@@ -66,4 +66,4 @@ To publish live on GitHub Pages: push this repository to GitHub and enable **Set
 
 ---
 
-**Author:** Abdulaziz Auqab Alharbi (`عبدالعزيز عقاب الحربي`) · Business Administration Graduate · `abdulaziz.au.alharbi@gmail.com` · [abdulaziz-auqab.github.io/project](https://abdulaziz-auqab.github.io/project)
+**Author:** Abdulaziz Auqab Alharbi (`عبدالعزيز عقاب الحربي`) · Bachelor of Business Administration (BBA), Qassim University · KSA Operations, PMO & Analytics · `abdulaziz.au.alharbi@gmail.com` · `+966 54 527 2673` · [abdulaziz-auqab.github.io/project](https://abdulaziz-auqab.github.io/project)

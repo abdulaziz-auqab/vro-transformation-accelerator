@@ -6,15 +6,15 @@
     "subtitle_ar": "منصة إدارة محافظ التحول وبوابات L0–L5 ومحاكاة تعثر الاعتماديات وجاهزية ADKAR في 16 منطقة",
     "entity_en": "Saudi Public-Sector Transformation Benchmark (Illustrative Portfolio)",
     "entity_ar": "نموذج استرشادي لمكتب تحقيق الرؤية في جهة حكومية سعودية (بيانات محاكاة)",
-    "disclaimer_en": "Illustrative synthetic portfolio modeled on Saudi Vision 2030 VRO stage-gate practices. No confidential or proprietary government data is included.",
-    "disclaimer_ar": "محفظة بيانات افتراضية استرشادية مصممة وفق منهجيات مكاتب تحقيق الرؤية (VRO) في رؤية السعودية 2030، ولا تحتوي على أي بيانات حكومية حقيقية أو سرية.",
+    "disclaimer_en": "Illustrative / Synthetic KSA Dataset modeled on Saudi Vision 2030 VRO stage-gate practices. No confidential or proprietary government data is included.",
+    "disclaimer_ar": "بيانات محاكاة استرشادية (Illustrative / Synthetic KSA Dataset) مصممة وفق منهجيات مكاتب تحقيق الرؤية (VRO) في رؤية السعودية 2030، ولا تحتوي على أي بيانات حكومية حقيقية أو سرية.",
     "asOfDate": "2026-12-13",
     "currency": "SAR M",
     "author": {
       "name_en": "Abdulaziz Auqab Alharbi",
       "name_ar": "عبدالعزيز عقاب الحربي",
-      "role_en": "Business Administration Graduate · Administrative Development & Transformation Specialist",
-      "role_ar": "بكالوريوس إدارة أعمال · أخصائي تطوير إداري وإدارة تحول",
+      "role_en": "Business Administration Graduate · KSA Operations, PMO & Analytics",
+      "role_ar": "بكالوريوس إدارة أعمال · العمليات ومكتب إدارة المشاريع والتحليلات",
       "email": "abdulaziz.au.alharbi@gmail.com",
       "portfolio": "https://abdulaziz-auqab.github.io/project"
     }
@@ -472,7 +472,7 @@
       "dependencies": ["INIT-10", "INIT-11", "INIT-13"],
       "adkar": { "A": 75, "D": 68, "K": 59, "Ab": 51, "R": 47 },
       "blocker_en": "Delayed data feeds from INIT-10 field shift telemetry and inconsistent regional KPI definitions.",
-      "blocker_ar": "تأخر تغذية البيانات من نظام المناوبات (INIT-10) وتفاوت تعريف المؤشرات بين المناطق.",
+      "blocker_ar": "تأخر تغذية البيانات من نظام المناوبات (INIT-10) وتفاوت صياغة المؤشرات بين المناطق.",
       "steerCoAsk_en": "Enforce unified KPI dictionary & weekly automated ingestion.",
       "steerCoAsk_ar": "فرض قاموس المؤشرات الموحد وأتمتة سحب البيانات أسبوعياً من كل منطقة.",
       "milestones_en": ["KPI Dictionary Locked", "Live Feeds Connected", "SteerCo Cockpit Live"],
