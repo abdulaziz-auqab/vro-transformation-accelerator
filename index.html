@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VRO &amp; Transformation Delivery Accelerator | Abdulaziz Alharbi</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B2545'/%3E%3Cpath d='M8 22L13 10L17 18L21 12L25 22' stroke='%230D6E5B' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <meta name="description" content="Vision 2030 VRO Stage-Gate Portfolio, Dependency Cascade Simulator, and 16-Region ADKAR Command Center.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-top">
+          <h1 class="brand-title" id="appTitle">VRO &amp; Transformation Delivery Accelerator</h1>
+          <span class="pill-badge" id="syntheticBadge">Illustrative Synthetic Portfolio</span>
+        </div>
+        <p class="brand-sub" id="appSubtitle">Vision 2030 Stage-Gate Portfolio, Dependency Cascade Simulator &amp; 16-Region ADKAR Command Center</p>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-primary" id="btnFlashReport">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span data-i18n="btnFlashReport">SteerCo Flash Report</span>
+        </button>
+        <a class="btn btn-outline-light" href="docs/VRO_Executive_SteerCo_Deck.pdf" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="btnDeck">12-Slide Executive Deck (PDF)</span>
+        </a>
+        <button type="button" class="btn btn-outline-light" id="btnLangToggle">العربية</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Answer-First Executive Banner -->
+    <section class="answer-banner" id="answerBanner">
+      <div>
+        <div class="answer-kicker">
+          <span id="answerKicker" data-i18n="answerFirstLabel">ANSWER-FIRST EXECUTIVE BRIEF</span>
+          <span class="badge badge-red" id="simActiveTag" style="display:none;" data-i18n="simBannerActive">Stress Simulation Active</span>
+        </div>
+        <p class="answer-text" id="answerText">Loading portfolio analysis...</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnResetSimBanner" style="display:none;" data-i18n="resetSim">Reset Stress Test</button>
+    </section>
+
+    <!-- Global Filter Strip -->
+    <section class="filter-bar" aria-label="Portfolio Filters">
+      <div class="filter-group">
+        <label for="filterPillar" data-i18n="filterPillar">Strategic Pillar</label>
+        <select id="filterPillar"></select>
+      </div>
+      <div class="filter-group">
+        <label for="filterStage" data-i18n="filterStage">Stage Gate</label>
+        <select id="filterStage"></select>
+      </div>
+      <div class="filter-group">
+        <label for="filterRag" data-i18n="filterRag">RAG Status</label>
+        <select id="filterRag"></select>
+      </div>
+      <div class="filter-group" style="flex:1; min-width:190px;">
+        <label for="filterSearch" data-i18n="filterSearch">Search initiatives...</label>
+        <input id="filterSearch" type="search" placeholder="INIT-01, ADKAR, Spend...">
+      </div>
+      <div class="filter-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnResetFilters" data-i18n="resetFilters">Reset Filters</button>
+      </div>
+    </section>
+
+    <!-- 5 Executive KPI Cards -->
+    <section class="kpi-grid" id="kpiGrid"></section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="overview" data-i18n="tabOverview">Overview &amp; Value Bridge</button>
+      <button type="button" class="tab-btn" data-tab="portfolio" data-i18n="tabPortfolio">Initiative Portfolio</button>
+      <button type="button" class="tab-btn" data-tab="simulator" data-i18n="tabSimulator">Delay &amp; Risk Simulator</button>
+      <button type="button" class="tab-btn" data-tab="raid" data-i18n="tabRaid">RAID &amp; 16-Region ADKAR</button>
+      <button type="button" class="tab-btn" data-tab="methodology" data-i18n="tabMethodology">Methodology &amp; Context</button>
+    </nav>
+
+    <!-- Tab 1: Overview & Value Bridge -->
+    <section class="tab-panel active" id="tab-overview">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" data-i18n="secWaterfall">Value Realization Waterfall Bridge (SAR Millions)</h2>
+              <p class="card-sub" data-i18n="secWaterfallSub"></p>
+            </div>
+          </div>
+          <div class="chart-box" id="waterfallChart"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" data-i18n="secFunnel">L0–L5 Stage-Gate Funnel</h2>
+              <p class="card-sub" data-i18n="secFunnelSub"></p>
+            </div>
+          </div>
+          <div class="chart-box" id="funnelChart"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" data-i18n="secValueTree">MECE Value Driver Tree (Pillar → Initiatives)</h2>
+            <p class="card-sub" data-i18n="secValueTreeSub"></p>
+          </div>
+        </div>
+        <div class="tree-grid" id="valueTree"></div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Initiative Portfolio -->
+    <section class="tab-panel" id="tab-portfolio">
+      <div class="card">
+        <div class="table-wrap">
+          <table id="portfolioTable">
+            <thead>
+              <tr>
+                <th data-sort="id" data-i18n="colId">ID</th>
+                <th data-sort="title" data-i18n="colInitiative">Initiative</th>
+                <th data-sort="pillarId" data-i18n="colPillar">Pillar</th>
+                <th data-sort="stage" data-i18n="colStage">Gate</th>
+                <th data-sort="targetValueM" data-i18n="colTarget">Target</th>
+                <th data-sort="simL4RunRateM" data-i18n="colL4">L4 Run-Rate</th>
+                <th data-sort="simL5AuditedM" data-i18n="colL5">L5 Audited</th>
+                <th data-sort="totalDelayMonths" data-i18n="colDelay">Delay</th>
+                <th data-sort="simAdkarAvg" data-i18n="colAdkar">ADKAR</th>
+                <th data-sort="simRag" data-i18n="colRag">RAG</th>
+                <th data-i18n="colActions">Inspect</th>
+              </tr>
+            </thead>
+            <tbody id="portfolioBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Delay & Risk Simulator -->
+    <section class="tab-panel" id="tab-simulator">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" data-i18n="simTitle">Interactive Delay Cascade &amp; Stress-Test Simulator</h2>
+            <p class="card-sub" data-i18n="simSub"></p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnResetSimTab" data-i18n="resetSim">Reset Stress Test</button>
+        </div>
+
+        <div style="margin-bottom:8px; font-size:12px; font-weight:700; color:var(--navy);" data-i18n="simPresets">One-Click Executive Scenarios</div>
+        <div class="preset-row">
+          <button type="button" class="btn btn-ghost btn-sm preset-btn" data-preset="p1" data-i18n="preset1"></button>
+          <button type="button" class="btn btn-ghost btn-sm preset-btn" data-preset="p2" data-i18n="preset2"></button>
+          <button type="button" class="btn btn-ghost btn-sm preset-btn" data-preset="p3" data-i18n="preset3"></button>
+        </div>
+
+        <div class="sim-controls-grid">
+          <div class="control-box">
+            <div class="control-head">
+              <label for="simInitSelect" data-i18n="simShockInit">Shocked Initiative</label>
+            </div>
+            <select id="simInitSelect"></select>
+          </div>
+          <div class="control-box">
+            <div class="control-head">
+              <label for="simDelayRange" data-i18n="simDelaySlider">Injected Delay (Months)</label>
+              <span class="num badge badge-navy" id="simDelayVal">0 mo</span>
+            </div>
+            <input id="simDelayRange" type="range" min="0" max="6" step="1" value="0">
+          </div>
+          <div class="control-box">
+            <div class="control-head">
+              <label for="simBudgetRange" data-i18n="simBudgetSlider">Budget Variance (%)</label>
+              <span class="num badge badge-navy" id="simBudgetVal">0%</span>
+            </div>
+            <input id="simBudgetRange" type="range" min="-15" max="30" step="5" value="0">
+          </div>
+          <div class="control-box">
+            <div class="control-head">
+              <label for="simAdkarRange" data-i18n="simAdkarSlider">Regional ADKAR Shock (pts)</label>
+              <span class="num badge badge-navy" id="simAdkarVal">0 pts</span>
+            </div>
+            <input id="simAdkarRange" type="range" min="-30" max="0" step="5" value="0">
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" data-i18n="simDagTitle">Live Dependency Cascade Network (DAG)</h2>
+              <p class="card-sub" data-i18n="simDagSub"></p>
+            </div>
+          </div>
+          <div class="chart-box" id="dagChart"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" data-i18n="simBaselineVsSim">Baseline vs. Stress-Tested Impact</h2>
+            </div>
+          </div>
+          <div class="table-wrap" id="simComparisonTable"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: RAID & 16-Region ADKAR -->
+    <section class="tab-panel" id="tab-raid">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" data-i18n="raidRegisterTitle">Executive RAID Register</h2>
+              <p class="card-sub" id="raidFilterInfo"></p>
+            </div>
+            <select id="raidTypeFilter" style="height:32px; border:1px solid var(--border-strong); border-radius:6px; padding:0 8px; font-family:inherit;">
+              <option value="ALL" data-i18n="raidAllTypes">All RAID Types</option>
+              <option value="Risk">Risk</option>
+              <option value="Issue">Issue</option>
+              <option value="Dependency">Dependency</option>
+              <option value="Assumption">Assumption</option>
+            </select>
+          </div>
+          <div class="table-wrap" id="raidTableContainer"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" data-i18n="raidTitle">5×5 Risk &amp; Issue Severity Matrix</h2>
+              <p class="card-sub" data-i18n="raidSub"></p>
+            </div>
+          </div>
+          <div class="chart-box" id="heatmapChart"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" data-i18n="adkarMatrixTitle">16-Directorate ADKAR Readiness Matrix</h2>
+            <p class="card-sub" data-i18n="adkarMatrixSub"></p>
+          </div>
+        </div>
+        <div class="table-wrap" id="regionsTableContainer"></div>
+      </div>
+    </section>
+
+    <!-- Tab 5: Methodology & Context -->
+    <section class="tab-panel" id="tab-methodology">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" data-i18n="methTitle">VRO L0–L5 Stage-Gate Governance &amp; Sign-Off Authority</h2>
+        </div>
+        <div class="table-wrap" id="stageGatesTable"></div>
+      </div>
+      <div class="grid-2-eq">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" data-i18n="methFormulasTitle">Transparent Calculation &amp; Cascade Formulas</h2>
+          </div>
+          <ul id="formulaList" style="margin:0; padding-inline-start:20px; display:grid; gap:8px; color:var(--muted);"></ul>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" id="authorCardTitle">Abdulaziz Auqab Alharbi</h2>
+          </div>
+          <p id="authorSummary" style="margin-top:0; color:var(--ink);"></p>
+          <p id="disclaimerBox" style="padding:10px 12px; background:var(--surface-alt); border-radius:6px; font-size:12.5px; color:var(--muted);"></p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+            <a class="btn btn-primary btn-sm" href="docs/VRO_Executive_SteerCo_Deck.pdf" target="_blank" rel="noopener" data-i18n="btnDeck">12-Slide Executive Deck (PDF)</a>
+            <a class="btn btn-ghost btn-sm" href="https://abdulaziz-auqab.github.io/project" target="_blank" rel="noopener">Portfolio: abdulaziz-auqab.github.io/project</a>
+            <a class="btn btn-ghost btn-sm" href="mailto:abdulaziz.au.alharbi@gmail.com">abdulaziz.au.alharbi@gmail.com</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="footerDisclaimer"></span>
+    <span>Abdulaziz Auqab Alharbi · abdulaziz.au.alharbi@gmail.com · abdulaziz-auqab.github.io/project</span>
+  </footer>
+
+  <!-- Slide-Over Initiative Detail Drawer -->
+  <div class="drawer-backdrop" id="initDrawerBackdrop" aria-hidden="true">
+    <aside class="drawer" role="dialog" aria-modal="true" id="initDrawer"></aside>
+  </div>
+
+  <!-- SteerCo Flash Report Modal -->
+  <div class="modal-backdrop" id="flashModal" aria-hidden="true">
+    <div class="modal-card" id="flashModalContent"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
