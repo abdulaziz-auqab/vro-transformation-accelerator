@@ -348,6 +348,7 @@
     var drawer = document.getElementById('initDrawer');
     drawer.innerHTML = html;
     document.getElementById('initDrawerBackdrop').classList.add('open');
+    if (root.VROMotion) root.VROMotion.animateDrawerOpen(drawer);
     document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
   }
 
@@ -425,6 +426,11 @@
     renderSimulatorTab(model);
     renderRaidAndRegions(model);
     renderMethodology();
+    if (root.VROMotion) {
+      root.VROMotion.animateChartBars(document.getElementById('tab-overview'));
+      if (model.isSimActive) root.VROMotion.pulseShockedNodes(document.getElementById('dagChart'));
+      else root.VROMotion.stopShockPulse();
+    }
   }
 
   function resetSim() {
@@ -447,7 +453,11 @@
       btn.addEventListener('click', function () {
         state.tab = btn.getAttribute('data-tab');
         document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
-        document.querySelectorAll('.tab-panel').forEach(function (p) { p.classList.toggle('active', p.id === 'tab-' + state.tab); });
+        document.querySelectorAll('.tab-panel').forEach(function (p) {
+          var isAct = p.id === 'tab-' + state.tab;
+          p.classList.toggle('active', isAct);
+          if (isAct && root.VROMotion) root.VROMotion.animateTabSwitch(p);
+        });
       });
     });
 
@@ -513,4 +523,5 @@
   applyTranslations();
   bindEvents();
   renderAll();
+  if (root.VROMotion) root.VROMotion.animateEntrance();
 }(typeof self !== 'undefined' ? self : this));

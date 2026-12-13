@@ -178,7 +178,10 @@ def build_html(data: dict, models: dict) -> str:
     }
     .slide:last-child { page-break-after: auto; }
     .cover {
-      background: linear-gradient(135deg, #0B2545 0%, #13315C 70%, #0D6E5B 100%);
+      background-color: #0B2545;
+      background-image: linear-gradient(96deg, rgba(11, 37, 69, 0.94) 0%, rgba(11, 37, 69, 0.80) 56%, rgba(13, 110, 91, 0.56) 100%), url('../assets/hero-riyadh-vro.png');
+      background-size: cover;
+      background-position: center;
       color: #FFFFFF; justify-content: center; padding: 20mm 22mm;
     }
     .cover-tag { display: inline-block; padding: 4px 12px; border: 1px solid rgba(255,255,255,0.35); border-radius: 999px; font-size: 11pt; font-weight: 600; margin-bottom: 14px; color: #E2E8F0; }
@@ -443,7 +446,12 @@ def build_html(data: dict, models: dict) -> str:
       <table><thead><tr><th>Directorate</th><th>A</th><th>D</th><th>K</th><th>Ab</th><th>R</th><th>Avg</th><th>Blocker</th></tr></thead><tbody>{''.join(reg_rows_l)}</tbody></table>
       <table><thead><tr><th>Directorate</th><th>A</th><th>D</th><th>K</th><th>Ab</th><th>R</th><th>Avg</th><th>Blocker</th></tr></thead><tbody>{''.join(reg_rows_r)}</tbody></table>
     </div>
-    <div class="box"><strong>Key Insight:</strong> Across all 16 Saudi directorates, <strong>Awareness (72–94)</strong> and <strong>Desire (62–91)</strong> are high, but <strong>Ability &amp; Reinforcement</strong> drop below 55 in Jazan, Najran, Al Baha, Al Jawf, and Northern Borders — calling for hands-on coaching rather than more awareness emails.</div>
+    <div style="display:grid;grid-template-columns:2.4fr 1fr;gap:12px;align-items:stretch;">
+      <div class="box"><strong>Key Insight:</strong> Across all 16 Saudi directorates, <strong>Awareness (72–94)</strong> and <strong>Desire (62–91)</strong> are high, but <strong>Ability &amp; Reinforcement</strong> drop below 55 in Jazan, Najran, Al Baha, Al Jawf, and Northern Borders — calling for hands-on coaching rather than more awareness emails.</div>
+      <div style="border-radius:8px;overflow:hidden;border:1px solid #CBD5E1;height:25mm;">
+        <img src="../assets/saudi-regions-visual.png" alt="16 Saudi Regions" style="width:100%;height:100%;object-fit:cover;display:block;">
+      </div>
+    </div>
     """
     slides.append(slide_wrap(11, "Change Management · 16 Directorates", "ADKAR diagnostics pinpoint Ability & Reinforcement (<55) in 5 border/southern regions as the adoption bottleneck", s11_body))
 

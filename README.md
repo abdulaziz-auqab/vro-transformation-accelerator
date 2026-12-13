@@ -1,6 +1,8 @@
 # VRO & Transformation Delivery Accelerator
 ### مسرّع مكتب تحقيق الرؤية وإدارة التحول (Vision 2030 VRO Benchmark)
 
+![VRO & Transformation Delivery Accelerator Social Banner](assets/banners/github-social-preview-1280x640.png)
+
 > **Answer-First Summary:** Built on an illustrative **SAR 186.5M** Saudi public-sector transformation portfolio (**4 MECE pillars, 15 initiatives, 16 regional directorates**), this accelerator reconciles **SAR 121.7M (65.3%)** in active L4 run-rate down to **SAR 58.0M (31.1%)** Finance-audited L5 value — pinpointing **SAR 63.7M** pending audit sign-off and demonstrating via a live **DAG cascade simulator** how a single 4-month upstream delay ripples across **9 initiatives** and expands Value at Risk to **SAR 64.5M**.
 
 * **Executive SteerCo Deck (12 Slides, 16:9 PDF):** [`docs/VRO_Executive_SteerCo_Deck.pdf`](docs/VRO_Executive_SteerCo_Deck.pdf)
@@ -31,6 +33,7 @@
 3. **BFS Dependency Cascade Simulator (DAG):** Stress-tests schedule slippage (`0–6 months`), portfolio budget variance (`-15%` to `+30%`), and regional change resistance (`0` to `-30` ADKAR pts) across an acyclic dependency network.
 4. **16-Directorate ADKAR Readiness & 5×5 RAID Matrix:** Diagnoses the exact blocking ADKAR stage (*Awareness, Desire, Knowledge, Ability, Reinforcement*) across all 16 Saudi regions and links high-severity RAID items to SteerCo asks.
 5. **1-Page Printable SteerCo Flash Report + 12-Slide Automated PDF Deck:** Both the in-app Flash Report and [`docs/VRO_Executive_SteerCo_Deck.pdf`](docs/VRO_Executive_SteerCo_Deck.pdf) read directly from [`data/vro_portfolio.json`](data/vro_portfolio.json) and `js/engine.js` so every chart and figure reconciles 100%.
+6. **Executive Visuals & Motion Craft:** Custom Nano Banana architectural & 16-region cartographic visuals (`assets/`), a `1280×640` GitHub social banner (`assets/banners/github-social-preview-1280x640.png`), interactive SVG hover tooltips, and restrained GSAP 3.15.0 micro-motion with full `prefers-reduced-motion` support.
 
 ---
 

@@ -45,7 +45,10 @@ html[dir="rtl"] body {
 
 /* Header */
 .topbar {
-  background: var(--navy);
+  background-color: var(--navy);
+  background-image: linear-gradient(95deg, rgba(11, 37, 69, 0.94) 0%, rgba(11, 37, 69, 0.85) 58%, rgba(13, 110, 91, 0.74) 100%), url('../assets/hero-riyadh-vro.png');
+  background-size: cover;
+  background-position: center 42%;
   color: #FFFFFF;
   border-bottom: 3px solid var(--emerald);
   position: sticky;
@@ -121,8 +124,66 @@ html[dir="rtl"] body {
   cursor: pointer;
   border: 1px solid transparent;
   text-decoration: none;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
   font-family: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--emerald);
+  outline-offset: 2px;
+}
+
+/* Interactive Chart Tooltip */
+.chart-tooltip {
+  position: fixed;
+  z-index: 80;
+  pointer-events: none;
+  background: var(--navy);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  padding: 8px 11px;
+  font-size: 12px;
+  line-height: 1.45;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24);
+  max-width: 260px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.chart-tooltip.visible { opacity: 1; }
+
+/* Regional Visual Masthead inside Tab 4 */
+.region-visual-strip {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  min-height: 108px;
+  margin-bottom: 14px;
+  background-color: var(--navy);
+  background-image: linear-gradient(95deg, rgba(11, 37, 69, 0.90) 0%, rgba(11, 37, 69, 0.68) 65%, rgba(13, 110, 91, 0.55) 100%), url('../assets/saudi-regions-visual.png');
+  background-size: cover;
+  background-position: center;
+  padding: 16px 20px;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.region-visual-strip h3 { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: #FFFFFF; }
+.region-visual-strip p { margin: 0; font-size: 12.5px; color: #E2E8F0; max-width: 680px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .btn svg { width: 15px; height: 15px; flex-shrink: 0; }
