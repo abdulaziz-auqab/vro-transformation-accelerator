@@ -5,9 +5,10 @@
 
 > **Answer-First Summary:** Built on an illustrative **SAR 186.5M** Saudi public-sector transformation portfolio (**4 MECE pillars, 15 initiatives, 16 regional directorates**), this accelerator reconciles **SAR 121.7M (65.3%)** in active L4 run-rate down to **SAR 58.0M (31.1%)** Finance-audited L5 value — pinpointing **SAR 63.7M** pending audit sign-off and demonstrating via a live **DAG cascade simulator** how a single 4-month upstream delay ripples across **9 initiatives** and expands Value at Risk to **SAR 64.5M**.
 
-* **Executive SteerCo Deck (12 Slides, 16:9 PDF):** [`docs/VRO_Executive_SteerCo_Deck.pdf`](docs/VRO_Executive_SteerCo_Deck.pdf)
+* **Live Interactive Web App:** [abdulaziz-auqab.github.io/vro-transformation-accelerator](https://abdulaziz-auqab.github.io/vro-transformation-accelerator/)
+* **Executive SteerCo Deck (12 Slides, 16:9 PDF):** [View / Download PDF Deck](https://abdulaziz-auqab.github.io/vro-transformation-accelerator/docs/VRO_Executive_SteerCo_Deck.pdf) · ([local copy](docs/VRO_Executive_SteerCo_Deck.pdf))
 * **Recruiter Pitch, ATS CV Bullets & 60s Interview Story (EN/AR):** [`docs/RECRUITER_STORY_AR_EN.md`](docs/RECRUITER_STORY_AR_EN.md)
-* **Portfolio Website:** [abdulaziz-auqab.github.io/project](https://abdulaziz-auqab.github.io/project)
+* **Main Portfolio Website:** [abdulaziz-auqab.github.io/project](https://abdulaziz-auqab.github.io/project)
 
 > **Data Disclaimer:** All portfolio figures, initiative budgets, and regional ADKAR scores are **illustrative synthetic data** modeled on Saudi Vision 2030 Vision Realization Office (VRO) stage-gate practices. No confidential or proprietary government data is included.
 

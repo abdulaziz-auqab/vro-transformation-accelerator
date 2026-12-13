@@ -37,8 +37,8 @@ Hello [Name],
 
 I am following [Firm Name]'s public-sector transformation and implementation work in Riyadh. Combining **7+ years of operational and administrative governance** in the Saudi National Guard with hands-on transformation delivery across **16 regional directorates** at NIEPD (including an ADKAR change-management platform and 30,000+ record placement system), I recently built an open-source **VRO & Transformation Delivery Accelerator** modeled on Vision 2030 L0–L5 stage-gate practices.
 
-* **Live Interactive Accelerator:** [Your GitHub Pages URL once published]
-* **12-Slide Executive SteerCo Pack:** [Link to `VRO_Executive_SteerCo_Deck.pdf`]
+* **Live Interactive Accelerator:** https://abdulaziz-auqab.github.io/vro-transformation-accelerator/
+* **12-Slide Executive SteerCo Pack (PDF):** https://abdulaziz-auqab.github.io/vro-transformation-accelerator/docs/VRO_Executive_SteerCo_Deck.pdf
 
 I would welcome a brief 10-minute conversation or your candid feedback on how this toolkit aligns with your [Implementation / Transformation] team in Riyadh.
 
@@ -56,8 +56,8 @@ Best regards,
 أتابع باهتمام مشاريع التحول ومكاتب تحقيق الرؤية التي تقودها [اسم الجهة] في الرياض. بحكم خبرتي التشغيلية والإدارية الممتدة لـ 7 سنوات في الحرس الوطني، وعملي لاحقاً على مبادرات التحول وتبنّي التغيير (ADKAR) عبر 16 إدارة مناطقية، صممتُ مؤخراً **مسرّع مكتب تحقيق الرؤية (VRO & Transformation Delivery Accelerator)** باللغتين العربية والإنجليزية.
 
 يغطي المشروع بوابات الاعتماد `L0–L5`، وجسر تحقق القيمة الشلالي، ومحاكاة تداعي التأخير عبر شبكة الاعتماديات (`DAG`)، ومصفوفة جاهزية 16 منطقة، مع عرض تنفيذي من 12 شريحة للجنة التوجيهية:
-* **التجربة الحية للمشروع:** [رابط GitHub Pages بعد النشر]
-* **العرض التنفيذي (12 شريحة PDF):** [رابط ملف PDF]
+* **التجربة الحية للمشروع:** https://abdulaziz-auqab.github.io/vro-transformation-accelerator/
+* **العرض التنفيذي (12 شريحة PDF):** https://abdulaziz-auqab.github.io/vro-transformation-accelerator/docs/VRO_Executive_SteerCo_Deck.pdf
 
 يسعدني جداً سماع رأيكم الاستشاري حول الأداة، أو مناقشة أي فرصة تناسب مسار إدارة التحول ومكاتب المشاريع (PMO / VRO) لديكم.
 
