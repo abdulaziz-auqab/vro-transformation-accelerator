@@ -92,12 +92,12 @@ in vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
 .ea canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 0.65s cubic-bezier(.2,0,0,1)}
 .ea.ea-on canvas{opacity:1}
 .ea-dots{position:absolute;inset:0;pointer-events:none;z-index:2}
-.ea-dot{all:unset;position:absolute;left:0;top:0;width:0;height:0;will-change:transform;opacity:0;pointer-events:auto;cursor:pointer;transition:opacity .4s cubic-bezier(.2,0,0,1) calc(var(--i)*30ms)}
+.ea-dot{all:unset;position:absolute;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;will-change:transform;opacity:0;pointer-events:auto;cursor:pointer;transition:opacity .4s cubic-bezier(.2,0,0,1) calc(var(--i)*30ms)}
 .ea.ea-on .ea-dot[data-on]{opacity:1}
-.ea-dot i{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--dot-col,#34D399);border:1.5px solid #fff;
+.ea-dot i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--dot-col,#34D399);border:1.5px solid #fff;
   box-shadow:0 0 8px 2px var(--dot-glow,rgba(52,211,153,.75)),0 0 18px 4px rgba(13,110,91,.35);transition:transform .18s ease}
 .ea-dot:hover i,.ea-dot:focus-visible i{transform:scale(1.45)}
-.ea-dot .ea-tag{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 8px;border-radius:12px;
+.ea-dot .ea-tag{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 8px;border-radius:12px;
   background:rgba(7,25,48,.88);color:#fff;font:600 12px/1.25 var(--p-font-sans,sans-serif);border:1px solid rgba(255,255,255,.22);opacity:0;pointer-events:none;transition:opacity .15s ease}
 .ea-dot:hover .ea-tag,.ea-dot:focus-visible .ea-tag,.ea-dot[data-pin] .ea-tag{opacity:1}
 @media (prefers-reduced-motion:reduce){.ea canvas,.ea-dot,.ea-dot i{transition:none}}

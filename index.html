@@ -68,8 +68,8 @@
       </div>
       <div class="trust-downloads">
         <a class="dl-pill" id="btnExportCsv" href="#" download="vro_portfolio_snapshot.csv">Download CSV</a>
-        <a class="dl-pill" href="data/vro_portfolio.json" download="vro_portfolio.json">Download JSON</a>
-        <a class="dl-pill" href="docs/VRO_Executive_SteerCo_Deck.pdf" target="_blank" rel="noopener">SteerCo PDF</a>
+        <a class="dl-pill" href="data/vro_portfolio.json" download="vro_portfolio.json" data-i18n="dlJson">Download JSON</a>
+        <a class="dl-pill" href="docs/VRO_Executive_SteerCo_Deck.pdf" target="_blank" rel="noopener" data-i18n="dlPdf">SteerCo PDF</a>
       </div>
     </div>
   </div>
@@ -305,7 +305,7 @@
             <div><h2 class="card-title" data-i18n="raidRegisterTitle">Executive RAID Register</h2><p class="card-sub" id="raidFilterInfo"></p></div>
             <select id="raidTypeFilter" aria-label="Filter RAID Type" style="height:36px; border:1px solid var(--border-strong); border-radius:var(--p-rad-pill); padding:0 12px; background:var(--s-surface); color:var(--s-ink); font-family:inherit;">
               <option value="ALL" data-i18n="raidAllTypes">All RAID Types</option>
-              <option value="Risk">Risk</option><option value="Issue">Issue</option><option value="Dependency">Dependency</option><option value="Assumption">Assumption</option>
+              <option value="Risk" data-i18n="raidRisk">Risk</option><option value="Issue" data-i18n="raidIssue">Issue</option><option value="Dependency" data-i18n="raidDep">Dependency</option><option value="Assumption" data-i18n="raidAssump">Assumption</option>
             </select>
           </div>
           <div class="table-wrap" id="raidTableContainer"></div>
@@ -315,7 +315,7 @@
       <div class="card">
         <div class="region-visual-strip">
           <div><h3 data-i18n="adkarBannerTitle">16-Directorate National Footprint</h3><p data-i18n="adkarBannerSub"></p></div>
-          <div style="display:flex;align-items:center;gap:8px;"><img src="assets/saudi-regions-visual.jpg" alt="16 Saudi Regions Conceptual Visual" style="width:96px;height:54px;object-fit:cover;border-radius:6px;border:1px solid rgba(255,255,255,0.28);"><span class="pill-badge">Conceptual Visual</span></div>
+          <div style="display:flex;align-items:center;gap:8px;"><img src="assets/saudi-regions-visual.jpg" alt="16 Saudi Regions Conceptual Visual" style="width:96px;height:54px;object-fit:cover;border-radius:6px;border:1px solid rgba(255,255,255,0.28);"><span class="pill-badge" data-i18n="conceptualVisual">Conceptual Visual</span></div>
         </div>
         <div class="card-head"><div><h2 class="card-title" data-i18n="adkarMatrixTitle">16-Directorate ADKAR Readiness Matrix</h2><p class="card-sub" data-i18n="adkarMatrixSub"></p></div></div>
         <div class="table-wrap" id="regionsTableContainer"></div>
@@ -328,12 +328,12 @@
         <div class="card"><div class="card-head"><h2 class="card-title" data-i18n="methFormulasTitle">Transparent Calculation &amp; Cascade Formulas</h2></div><ul id="formulaList" style="margin:0; padding-inline-start:20px; display:grid; gap:8px; color:var(--s-muted); font-size:var(--p-fs-sm);"></ul></div>
         <div class="card">
           <div class="card-head"><h2 class="card-title" id="authorCardTitle">Abdulaziz Auqab Alharbi</h2></div>
-          <div class="conceptual-card"><img src="assets/hero-riyadh-vro.jpg" alt="Riyadh KAFD Conceptual Visual"><span class="conceptual-tag">Conceptual Visual</span></div>
+          <div class="conceptual-card"><img src="assets/hero-riyadh-vro.jpg" alt="Riyadh KAFD Conceptual Visual"><span class="conceptual-tag" data-i18n="conceptualVisual">Conceptual Visual</span></div>
           <p id="authorSummary" style="margin-top:0; color:var(--s-ink); font-size:var(--p-fs-sm);"></p>
           <p id="disclaimerBox" style="padding:10px 12px; background:var(--s-surface-alt); border-radius:6px; font-size:var(--p-fs-xs); color:var(--s-muted);"></p>
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
             <a class="btn btn-primary btn-sm" href="docs/VRO_Executive_SteerCo_Deck.pdf" target="_blank" rel="noopener" data-i18n="btnDeck">12-Slide Executive Deck (PDF)</a>
-            <a class="btn btn-ghost btn-sm" href="https://abdulaziz-auqab.github.io/project/" target="_blank" rel="noopener">Portfolio: abdulaziz-auqab.github.io/project</a>
+            <a class="btn btn-ghost btn-sm" href="https://abdulaziz-auqab.github.io/project/" target="_blank" rel="noopener" data-i18n="portfolioLink">Portfolio: abdulaziz-auqab.github.io/project</a>
             <a class="btn btn-ghost btn-sm" href="mailto:abdulaziz.au.alharbi@gmail.com">abdulaziz.au.alharbi@gmail.com</a>
           </div>
         </div>
@@ -357,10 +357,10 @@
         <span style="font-size:var(--p-fs-sm);font-weight:600;" id="presentTopic">Executive SteerCo Deck (Live Interactive Mode)</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-outline-light btn-sm" id="btnPresPrev">← Prev</button>
-        <button type="button" class="btn btn-outline-light btn-sm" id="btnPresNext">Next →</button>
+        <button type="button" class="btn btn-outline-light btn-sm" id="btnPresPrev" data-i18n="presPrev">← Prev</button>
+        <button type="button" class="btn btn-outline-light btn-sm" id="btnPresNext" data-i18n="presNext">Next →</button>
         <a class="btn btn-primary btn-sm" href="docs/VRO_Executive_SteerCo_Deck.pdf" target="_blank" rel="noopener" data-i18n="btnDeck">12-Slide PDF</a>
-        <button type="button" class="btn btn-outline-light btn-sm" id="btnPresClose">Close (Esc)</button>
+        <button type="button" class="btn btn-outline-light btn-sm" id="btnPresClose" data-i18n="presClose">Close (Esc)</button>
       </div>
     </div>
     <div class="present-stage" id="presentStage"></div>

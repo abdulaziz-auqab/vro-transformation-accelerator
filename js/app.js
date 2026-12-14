@@ -34,6 +34,8 @@
     west: { lat: 21.8, lon: 39.5, aimLat: 23.8, aimLon: 39.9, bearing: 175, tilt: 46, dist: 0.72, fov: 26 }
   };
   var earthArt = null;
+  var lastDotsSig = '';
+  var activeKpiTweens = [];
 
   function buildArtDots(model) {
     return (model.regions || []).map(function (r) {
@@ -43,6 +45,10 @@
       var nm = state.lang === 'ar' ? r.name_ar : r.name_en;
       return { id: r.id, lat: ll[0], lon: ll[1], color: col, glow: glow, label: nm + ' · ADKAR ' + r.avgScore, tag: nm + ' · ' + r.avgScore, pin: r.id === 'R01' || r.avgScore < 58 };
     });
+  }
+
+  function dotsSignature(dots) {
+    return dots.map(function (d) { return d.id + ':' + d.tag + ':' + d.color + ':' + (d.pin ? 1 : 0); }).join('|');
   }
 
   function drawCommandArcs(proj, w, h) {
@@ -61,9 +67,18 @@
     svg.innerHTML = paths.join('');
   }
 
+  function flyToRegion(rid) {
+    var ll = REGION_COORDS[rid];
+    if (earthArt && ll) {
+      earthArt.set({ view: { lat: ll[0] - 1.2, lon: ll[1] - 0.1, aimLat: ll[0] + 0.6, aimLon: ll[1], bearing: 192, tilt: 44, dist: 0.65, fov: 24 } });
+    }
+  }
+
   function initEarthArt(model) {
     var host = document.getElementById('earthArtStage');
     if (!host || !root.EarthArt) return;
+    var dots = buildArtDots(model);
+    lastDotsSig = dotsSignature(dots);
     earthArt = root.EarthArt.create(host, {
       assets: 'assets/earth/',
       view: Object.assign({}, CAMERAS.orbital),
@@ -72,11 +87,12 @@
       exposure: 0.94,
       border: 0.9,
       parallax: true,
-      dots: buildArtDots(model),
+      dots: dots,
       onProject: drawCommandArcs,
       onDotClick: function (d) {
         if (!d) return;
-        if (earthArt) earthArt.set({ view: { lat: d.lat - 1.2, lon: d.lon - 0.1, aimLat: d.lat + 0.6, aimLon: d.lon, bearing: 192, tilt: 44, dist: 0.65, fov: 24 } });
+        flyToRegion(d.id);
+        openRegionDrawer(d.id);
       }
     });
     if (!earthArt || !earthArt.ok) earthArt = null;
@@ -100,6 +116,14 @@
     return '<span class="badge ' + cls + '">' + esc(label) + '</span>';
   }
   function scoreChip(val) { return '<span class="score-chip num ' + (val >= 75 ? 'sc-hi' : (val >= 58 ? 'sc-mid' : 'sc-lo')) + '">' + val + '</span>'; }
+
+  function raidTypeLabel(type) {
+    if (type === 'Risk') return t('raidRisk');
+    if (type === 'Issue') return t('raidIssue');
+    if (type === 'Dependency') return t('raidDep');
+    if (type === 'Assumption') return t('raidAssump');
+    return type;
+  }
 
   function sparkSvg(vals, strokeCol) {
     var w = 140, h = 26, maxV = Math.max.apply(null, vals) || 1, minV = Math.min.apply(null, vals), span = Math.max(0.1, maxV - minV);
@@ -146,38 +170,51 @@
     populateStaticControls();
   }
 
-  function renderKpis(model) {
+  function killKpiTweens() {
+    while (activeKpiTweens.length) {
+      var tw = activeKpiTweens.pop();
+      if (tw && tw.kill) tw.kill();
+    }
+  }
+
+  function renderKpis(model, animate) {
+    killKpiTweens();
     var k = model.kpis;
+    var sarUnit = t('unitSar');
+    var qPeriod = t('kpiPeriodQ4');
     var cards = [
-      { label: t('kpiTarget'), unit: 'SAR', num: k.targetTotalM.toFixed(1) + 'M', raw: k.targetTotalM, cls: '', sub: t('kpiTargetSub'), right: k.count + (state.lang === 'ar' ? ' مبادرة' : ' init.'), spark: [120, 142, 158, 171, 180, k.targetTotalM], col: '#1D4ED8' },
-      { label: t('kpiCommitted'), unit: 'SAR', num: k.l3TotalM.toFixed(1) + 'M', raw: k.l3TotalM, cls: '', sub: t('kpiCommittedSub'), right: (k.targetTotalM ? Math.round((k.l3TotalM / k.targetTotalM) * 100) : 0) + '%', spark: [88, 102, 118, 130, 142, k.l3TotalM], col: '#0B2545' },
-      { label: t('kpiRunRate'), unit: 'SAR', num: k.l4TotalM.toFixed(1) + 'M', raw: k.l4TotalM, cls: model.isSimActive ? 'amber' : '', sub: t('kpiRunRateSub'), right: k.runRateCoveragePct + '%', spark: [40, 62, 79, 95, 110, k.l4TotalM], col: model.isSimActive ? '#B45309' : '#1D4ED8' },
-      { label: t('kpiAudited'), unit: 'SAR', num: k.l5TotalM.toFixed(1) + 'M', raw: k.l5TotalM, cls: 'emerald', sub: t('kpiAuditedSub'), right: k.realizationRatePct + '%', spark: [15, 22, 31, 42, 51, k.l5TotalM], col: '#0D6E5B' },
-      { label: t('kpiRisk'), unit: 'SAR', num: k.simValueAtRiskM.toFixed(1) + 'M', raw: k.simValueAtRiskM, cls: k.simValueAtRiskM > 22 ? 'crimson' : 'amber', sub: t('kpiRiskSub'), right: 'ROI ' + k.portfolioRoi.toFixed(2) + 'x', spark: [14, 15, 18, 16, 17, k.simValueAtRiskM], col: '#B91C1C' }
+      { label: t('kpiTarget'), unit: sarUnit, num: k.targetTotalM.toFixed(1) + 'M', raw: k.targetTotalM, cls: '', sub: t('kpiTargetSub'), right: k.count + (state.lang === 'ar' ? ' مبادرة' : ' init.'), spark: [120, 142, 158, 171, 180, k.targetTotalM], col: '#1D4ED8' },
+      { label: t('kpiCommitted'), unit: sarUnit, num: k.l3TotalM.toFixed(1) + 'M', raw: k.l3TotalM, cls: '', sub: t('kpiCommittedSub'), right: (k.targetTotalM ? Math.round((k.l3TotalM / k.targetTotalM) * 100) : 0) + '%', spark: [88, 102, 118, 130, 142, k.l3TotalM], col: '#3B82F6' },
+      { label: t('kpiRunRate'), unit: sarUnit, num: k.l4TotalM.toFixed(1) + 'M', raw: k.l4TotalM, cls: model.isSimActive ? 'amber' : '', sub: t('kpiRunRateSub'), right: k.runRateCoveragePct + '%', spark: [40, 62, 79, 95, 110, k.l4TotalM], col: model.isSimActive ? '#B45309' : '#1D4ED8' },
+      { label: t('kpiAudited'), unit: sarUnit, num: k.l5TotalM.toFixed(1) + 'M', raw: k.l5TotalM, cls: 'emerald', sub: t('kpiAuditedSub'), right: k.realizationRatePct + '%', spark: [15, 22, 31, 42, 51, k.l5TotalM], col: '#0D6E5B' },
+      { label: t('kpiRisk'), unit: sarUnit, num: k.simValueAtRiskM.toFixed(1) + 'M', raw: k.simValueAtRiskM, cls: k.simValueAtRiskM > 22 ? 'crimson' : 'amber', sub: t('kpiRiskSub'), right: t('roiPrefix') + ' ' + k.portfolioRoi.toFixed(2) + 'x', spark: [14, 15, 18, 16, 17, k.simValueAtRiskM], col: '#B91C1C' }
     ];
     document.getElementById('kpiGrid').innerHTML = cards.map(function (c, i) {
-      return '<article class="kpi-card"><div class="kpi-top"><span class="kpi-label">' + esc(c.label) + '</span><span class="kpi-period">Q4 2026</span></div><div class="kpi-val-row"><span class="kpi-unit">' + esc(c.unit) + '</span><span class="kpi-num num ' + c.cls + '" data-target-val="' + c.raw.toFixed(1) + '" id="kpiNum' + i + '">' + esc(c.num) + '</span></div>' + sparkSvg(c.spark, c.col) + '<div class="kpi-sub"><span>' + esc(c.sub) + '</span><strong class="num">' + esc(c.right) + '</strong></div></article>';
+      return '<article class="kpi-card"><div class="kpi-top"><span class="kpi-label">' + esc(c.label) + '</span><span class="kpi-period">' + esc(qPeriod) + '</span></div><div class="kpi-val-row"><span class="kpi-unit">' + esc(c.unit) + '</span><span class="kpi-num num ' + c.cls + '" data-target-val="' + c.raw.toFixed(1) + '" id="kpiNum' + i + '">' + esc(c.num) + '</span></div>' + sparkSvg(c.spark, c.col) + '<div class="kpi-sub"><span>' + esc(c.sub) + '</span><strong class="num">' + esc(c.right) + '</strong></div></article>';
     }).join('');
 
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (root.gsap && !reduced) {
+    if (animate && root.gsap && !reduced) {
       cards.forEach(function (c, i) {
         var el = document.getElementById('kpiNum' + i);
         if (!el) return;
         var obj = { v: Math.max(0, c.raw * 0.85) };
-        root.gsap.to(obj, { v: c.raw, duration: 0.45, ease: 'power2.out', onUpdate: function () { el.textContent = obj.v.toFixed(1) + 'M'; } });
+        activeKpiTweens.push(root.gsap.to(obj, { v: c.raw, duration: 0.45, ease: 'power2.out', onUpdate: function () { el.textContent = obj.v.toFixed(1) + 'M'; } }));
       });
     }
   }
 
   function renderOverviewTable(model) {
     var topRows = model.initiatives.slice().sort(function (a, b) { return b.targetValueM - a.targetValueM; }).slice(0, 8);
+    var bodyHtml = topRows.length
+      ? topRows.map(function (it) {
+          var pct = Math.min(100, Math.round((it.simL5AuditedM / Math.max(0.1, it.targetValueM)) * 100));
+          return '<tr class="ov-row" data-id="' + it.id + '" style="cursor:pointer;"><td class="num"><strong>' + it.id + '</strong></td><td><strong>' + esc(field(it, 'title')) + '</strong></td><td><span class="badge badge-navy">' + it.stage + '</span></td><td class="num">' + it.targetValueM.toFixed(1) + 'M</td><td class="num">' + it.simL4RunRateM.toFixed(1) + 'M</td><td><div class="meter-track"><div class="meter-fill" style="width:' + pct + '%;"></div></div><span class="num">' + pct + '%</span></td><td class="num">' + it.totalDelayMonths + ' ' + t('monthsShort') + '</td><td>' + ragBadge(it.simRag) + '</td></tr>';
+        }).join('')
+      : '<tr><td colspan="8" class="empty-state-cell">' + esc(t('emptyState')) + '</td></tr>';
     document.getElementById('overviewTable').innerHTML =
-      '<table><thead><tr><th>ID</th><th>' + esc(t('colInitiative')) + '</th><th>' + esc(t('colStage')) + '</th><th>' + esc(t('colTarget')) + '</th><th>' + esc(t('colL4')) + '</th><th>L5 Progress</th><th>' + esc(t('colDelay')) + '</th><th>' + esc(t('colRag')) + '</th></tr></thead><tbody>' +
-      topRows.map(function (it) {
-        var pct = Math.min(100, Math.round((it.simL5AuditedM / Math.max(0.1, it.targetValueM)) * 100));
-        return '<tr class="ov-row" data-id="' + it.id + '" style="cursor:pointer;"><td class="num"><strong>' + it.id + '</strong></td><td><strong>' + esc(field(it, 'title')) + '</strong></td><td><span class="badge badge-navy">' + it.stage + '</span></td><td class="num">' + it.targetValueM.toFixed(1) + 'M</td><td class="num">' + it.simL4RunRateM.toFixed(1) + 'M</td><td><div class="meter-track"><div class="meter-fill" style="width:' + pct + '%;"></div></div><span class="num">' + pct + '%</span></td><td class="num">' + it.totalDelayMonths + ' ' + t('monthsShort') + '</td><td>' + ragBadge(it.simRag) + '</td></tr>';
-      }).join('') + '</tbody></table>';
+      '<table><thead><tr><th>' + esc(t('colId')) + '</th><th>' + esc(t('colInitiative')) + '</th><th>' + esc(t('colStage')) + '</th><th>' + esc(t('colTarget')) + '</th><th>' + esc(t('colL4')) + '</th><th>' + esc(t('colL5Prog')) + '</th><th>' + esc(t('colDelay')) + '</th><th>' + esc(t('colRag')) + '</th></tr></thead><tbody>' +
+      bodyHtml + '</tbody></table>';
     document.querySelectorAll('.ov-row').forEach(function (el) { el.addEventListener('click', function () { openDrawer(el.getAttribute('data-id')); }); });
 
     var csvLines = ['ID,Title,Pillar,Stage,Target_SAR_M,L4_RunRate_M,L5_Audited_M,Delay_Mo,ADKAR,RAG'];
@@ -188,9 +225,11 @@
   function renderValueTree(model) {
     var container = document.getElementById('valueTree');
     container.innerHTML = model.pillars.map(function (p) {
-      var itemsHtml = p.initiatives.map(function (it) {
-        return '<div class="pillar-init-item" data-id="' + it.id + '"><div class="pillar-init-top"><span>' + it.id + ' · ' + it.stage + '</span>' + ragBadge(it.simRag) + '</div><div class="pillar-init-name">' + esc(field(it, 'title')) + '</div><div class="pillar-init-meta"><span class="num">' + it.targetValueM.toFixed(1) + 'M</span><span class="num">L4: ' + it.simL4RunRateM.toFixed(1) + 'M</span></div></div>';
-      }).join('');
+      var itemsHtml = p.initiatives.length
+        ? p.initiatives.map(function (it) {
+            return '<div class="pillar-init-item" data-id="' + it.id + '"><div class="pillar-init-top"><span>' + it.id + ' · ' + it.stage + '</span>' + ragBadge(it.simRag) + '</div><div class="pillar-init-name">' + esc(field(it, 'title')) + '</div><div class="pillar-init-meta"><span class="num">' + it.targetValueM.toFixed(1) + 'M</span><span class="num">L4: ' + it.simL4RunRateM.toFixed(1) + 'M</span></div></div>';
+          }).join('')
+        : '<div style="font-size:var(--p-fs-xs);color:var(--s-muted);padding:8px;">' + esc(t('emptyState')) + '</div>';
       return '<div class="pillar-col"><div class="pillar-col-head"><div class="pillar-col-title">' + esc(p.id + ' · ' + field(p, 'name')) + '</div><div class="pillar-col-val num">' + p.targetM.toFixed(1) + 'M</div></div><div style="font-size:var(--p-fs-xs);color:var(--s-muted);margin-bottom:4px;">' + esc(field(p, 'strategicObjective')) + '</div>' + itemsHtml + '</div>';
     }).join('');
     container.querySelectorAll('.pillar-init-item').forEach(function (el) { el.addEventListener('click', function () { openDrawer(el.getAttribute('data-id')); }); });
@@ -202,10 +241,16 @@
       if (typeof va === 'number' && typeof vb === 'number') return state.sort.dir === 'asc' ? va - vb : vb - va;
       return state.sort.dir === 'asc' ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
     });
-    document.getElementById('portfolioBody').innerHTML = rows.map(function (it) {
-      var delayStr = it.totalDelayMonths + ' ' + t('monthsShort') + (it.addedDelayMonths > 0 ? ' (+' + it.addedDelayMonths + ')' : '');
-      return '<tr><td class="num"><strong>' + it.id + '</strong></td><td><strong>' + esc(field(it, 'title')) + '</strong><br><span style="font-size:var(--p-fs-xs);color:var(--s-muted);">' + esc(field(it, 'owner')) + '</span></td><td class="num">' + it.pillarId + '</td><td><span class="badge badge-navy">' + it.stage + '</span></td><td class="num">' + it.targetValueM.toFixed(1) + 'M</td><td class="num">' + it.simL4RunRateM.toFixed(1) + 'M</td><td class="num">' + it.simL5AuditedM.toFixed(1) + 'M</td><td class="num">' + esc(delayStr) + '</td><td>' + scoreChip(Math.round(it.simAdkarAvg)) + '</td><td>' + ragBadge(it.simRag) + '</td><td><button type="button" class="btn btn-ghost btn-sm inspect-btn" data-id="' + it.id + '">' + esc(t('inspectBtn')) + '</button></td></tr>';
-    }).join('');
+    document.querySelectorAll('#portfolioTable th[data-sort]').forEach(function (th) {
+      var k = th.getAttribute('data-sort');
+      th.setAttribute('aria-sort', state.sort.key === k ? (state.sort.dir === 'asc' ? 'ascending' : 'descending') : 'none');
+    });
+    document.getElementById('portfolioBody').innerHTML = rows.length
+      ? rows.map(function (it) {
+          var delayStr = it.totalDelayMonths + ' ' + t('monthsShort') + (it.addedDelayMonths > 0 ? ' (+' + it.addedDelayMonths + ')' : '');
+          return '<tr><td class="num"><strong>' + it.id + '</strong></td><td><strong>' + esc(field(it, 'title')) + '</strong><br><span style="font-size:var(--p-fs-xs);color:var(--s-muted);">' + esc(field(it, 'owner')) + '</span></td><td class="num">' + it.pillarId + '</td><td><span class="badge badge-navy">' + it.stage + '</span></td><td class="num">' + it.targetValueM.toFixed(1) + 'M</td><td class="num">' + it.simL4RunRateM.toFixed(1) + 'M</td><td class="num">' + it.simL5AuditedM.toFixed(1) + 'M</td><td class="num">' + esc(delayStr) + '</td><td>' + scoreChip(Math.round(it.simAdkarAvg)) + '</td><td>' + ragBadge(it.simRag) + '</td><td><button type="button" class="btn btn-ghost btn-sm inspect-btn" data-id="' + it.id + '">' + esc(t('inspectBtn')) + '</button></td></tr>';
+        }).join('')
+      : '<tr><td colspan="11" class="empty-state-cell">' + esc(t('emptyState')) + '</td></tr>';
     document.querySelectorAll('.inspect-btn').forEach(function (btn) { btn.addEventListener('click', function () { openDrawer(btn.getAttribute('data-id')); }); });
   }
 
@@ -213,7 +258,7 @@
     var baseModel = Engine.computePortfolio(data, state.filters, {}), bk = baseModel.kpis, sk = model.kpis;
     document.getElementById('simDelayVal').textContent = '+' + state.sim.extraDelayMonths + ' ' + t('monthsShort');
     document.getElementById('simBudgetVal').textContent = (state.sim.budgetVariancePct >= 0 ? '+' : '') + state.sim.budgetVariancePct + '%';
-    document.getElementById('simAdkarVal').textContent = state.sim.adkarShockPts + ' pts';
+    document.getElementById('simAdkarVal').textContent = state.sim.adkarShockPts + ' ' + t('unitPts');
     Charts.renderDag(document.getElementById('dagChart'), model, state.sim, state.lang, openDrawer);
     var metrics = [
       { label: t('simMetricL4'), base: bk.l4TotalM.toFixed(1), sim: sk.l4TotalM.toFixed(1), delta: (sk.l4TotalM - bk.l4TotalM).toFixed(1), badIfNeg: true },
@@ -224,7 +269,7 @@
       { label: t('simMetricRippled'), base: '0', sim: String(sk.cascadeCount), delta: '+' + sk.cascadeCount, badIfPos: true }
     ];
     document.getElementById('simComparisonTable').innerHTML =
-      '<table><thead><tr><th>Metric</th><th>' + esc(t('simBaseCol')) + '</th><th>' + esc(t('simStressCol')) + '</th><th>' + esc(t('simDeltaCol')) + '</th></tr></thead><tbody>' +
+      '<table><thead><tr><th>' + esc(t('colMetric')) + '</th><th>' + esc(t('simBaseCol')) + '</th><th>' + esc(t('simStressCol')) + '</th><th>' + esc(t('simDeltaCol')) + '</th></tr></thead><tbody>' +
       metrics.map(function (m) {
         var dNum = parseFloat(m.delta), cls = ((m.badIfNeg && dNum < 0) || (m.badIfPos && dNum > 0)) ? 'color:var(--s-danger);font-weight:700;' : (dNum !== 0 ? 'color:var(--s-accent);font-weight:700;' : '');
         return '<tr><td>' + esc(m.label) + '</td><td class="num">' + esc(m.base) + '</td><td class="num"><strong>' + esc(m.sim) + '</strong></td><td class="num" style="' + cls + '">' + esc((dNum > 0 && !String(m.delta).startsWith('+') ? '+' : '') + m.delta) + '</td></tr>';
@@ -239,29 +284,46 @@
     });
     document.getElementById('raidFilterInfo').textContent = state.raidCell ? (state.lang === 'ar' ? 'مصفى على الخلية ' + state.raidCell : 'Filtered by cell ' + state.raidCell) : '';
     Charts.renderHeatmap(document.getElementById('heatmapChart'), model.raid, state.lang, state.raidCell, function (cell) { state.raidCell = state.raidCell === cell ? null : cell; renderRaidAndRegions(model); });
+    var raidBody = raidList.length
+      ? raidList.map(function (r) {
+          var sevCls = r.severity >= 15 ? 'badge-red' : (r.severity >= 8 ? 'badge-amber' : 'badge-green');
+          var escTxt = r.escalation === 'SteerCo' ? t('escSteerCo') : r.escalation;
+          return '<tr><td class="num"><strong>' + r.id + '</strong></td><td><span class="badge badge-slate">' + esc(raidTypeLabel(r.type)) + '</span></td><td><strong>' + esc(field(r, 'title')) + '</strong><br><span style="font-size:var(--p-fs-xs);color:var(--s-muted);">' + esc(field(r, 'mitigation')) + '</span></td><td class="num">' + r.initiativeId + '</td><td><span class="badge num ' + sevCls + '">' + r.likelihood + '×' + r.impact + '=' + r.severity + '</span></td><td><span class="badge ' + (r.escalation === 'SteerCo' ? 'badge-red' : 'badge-navy') + '">' + esc(escTxt) + '</span></td></tr>';
+        }).join('')
+      : '<tr><td colspan="6" class="empty-state-cell">' + esc(t('emptyRaidState')) + '</td></tr>';
     document.getElementById('raidTableContainer').innerHTML =
-      '<table><thead><tr><th>ID</th><th>Type</th><th>Title &amp; Mitigation</th><th>Init</th><th>L×I</th><th>Esc.</th></tr></thead><tbody>' +
-      raidList.map(function (r) {
-        var sevCls = r.severity >= 15 ? 'badge-red' : (r.severity >= 8 ? 'badge-amber' : 'badge-green');
-        return '<tr><td class="num"><strong>' + r.id + '</strong></td><td><span class="badge badge-slate">' + esc(r.type) + '</span></td><td><strong>' + esc(field(r, 'title')) + '</strong><br><span style="font-size:var(--p-fs-xs);color:var(--s-muted);">' + esc(field(r, 'mitigation')) + '</span></td><td class="num">' + r.initiativeId + '</td><td><span class="badge num ' + sevCls + '">' + r.likelihood + '×' + r.impact + '=' + r.severity + '</span></td><td><span class="badge ' + (r.escalation === 'SteerCo' ? 'badge-red' : 'badge-navy') + '">' + esc(r.escalation) + '</span></td></tr>';
-      }).join('') + '</tbody></table>';
+      '<table><thead><tr><th>' + esc(t('colId')) + '</th><th>' + esc(t('colRaidType')) + '</th><th>' + esc(t('colRaidTitle')) + '</th><th>' + esc(t('colRaidInit')) + '</th><th>' + esc(t('colRaidLi')) + '</th><th>' + esc(t('colRaidEsc')) + '</th></tr></thead><tbody>' +
+      raidBody + '</tbody></table>';
 
     var adkarNames = t('adkarNames');
     document.getElementById('regionsTableContainer').innerHTML =
       '<table><thead><tr><th>#</th><th>' + esc(t('colRegion')) + '</th><th>A</th><th>D</th><th>K</th><th>Ab</th><th>R</th><th>' + esc(t('colAvg')) + '</th><th>' + esc(t('colBlocking')) + '</th><th>' + esc(t('colActiveInits')) + '</th></tr></thead><tbody>' +
       model.regions.map(function (reg) {
-        return '<tr><td class="num">' + reg.id + '</td><td><strong>' + esc(field(reg, 'name')) + '</strong></td><td>' + scoreChip(reg.A) + '</td><td>' + scoreChip(reg.D) + '</td><td>' + scoreChip(reg.K) + '</td><td>' + scoreChip(reg.Ab) + '</td><td>' + scoreChip(reg.R) + '</td><td class="num"><strong>' + reg.avgScore + '</strong></td><td><span class="badge ' + (reg.blockingScore < 55 ? 'badge-red' : 'badge-amber') + '">' + esc(adkarNames[reg.blockingStage] || reg.blockingStage) + ' (' + reg.blockingScore + ')</span></td><td class="num">' + reg.initiativesActive + '</td></tr>';
+        return '<tr class="reg-row" data-rid="' + reg.id + '" style="cursor:pointer;"><td class="num">' + reg.id + '</td><td><strong>' + esc(field(reg, 'name')) + '</strong></td><td>' + scoreChip(reg.A) + '</td><td>' + scoreChip(reg.D) + '</td><td>' + scoreChip(reg.K) + '</td><td>' + scoreChip(reg.Ab) + '</td><td>' + scoreChip(reg.R) + '</td><td class="num"><strong>' + reg.avgScore + '</strong></td><td><span class="badge ' + (reg.blockingScore < 55 ? 'badge-red' : 'badge-amber') + '">' + esc(adkarNames[reg.blockingStage] || reg.blockingStage) + ' (' + reg.blockingScore + ')</span></td><td class="num">' + reg.initiativesActive + '</td></tr>';
       }).join('') + '</tbody></table>';
+    document.querySelectorAll('.reg-row').forEach(function (el) {
+      el.addEventListener('click', function () { openRegionDrawer(el.getAttribute('data-rid')); });
+    });
   }
 
   function renderMethodology() {
     document.getElementById('stageGatesTable').innerHTML =
-      '<table><thead><tr><th>Gate</th><th>Stage Name</th><th>Sign-Off Authority</th><th>Exit Criteria</th></tr></thead><tbody>' +
+      '<table><thead><tr><th>' + esc(t('colGate')) + '</th><th>' + esc(t('colStageName')) + '</th><th>' + esc(t('colSignOff')) + '</th><th>' + esc(t('colExitCriteria')) + '</th></tr></thead><tbody>' +
       data.stageGates.map(function (g) { return '<tr><td><span class="badge badge-navy">' + g.code + '</span></td><td><strong>' + esc(field(g, 'name')) + '</strong></td><td>' + esc(field(g, 'signOff')) + '</td><td>' + esc(field(g, 'criteria')) + '</td></tr>'; }).join('') + '</tbody></table>';
     document.getElementById('formulaList').innerHTML = t('methFormulaList').map(function (item) { return '<li>' + esc(item) + '</li>'; }).join('');
     document.getElementById('authorCardTitle').textContent = t('authorCardTitle');
     document.getElementById('authorSummary').textContent = t('authorSummary');
     document.getElementById('disclaimerBox').textContent = field(data.meta, 'disclaimer');
+  }
+
+  function showDrawerHtml(html) {
+    var drawer = document.getElementById('initDrawer');
+    var bd = document.getElementById('initDrawerBackdrop');
+    drawer.innerHTML = html;
+    bd.classList.add('open');
+    bd.setAttribute('aria-hidden', 'false');
+    if (root.VROMotion) root.VROMotion.animateDrawerOpen(drawer);
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
   }
 
   function openDrawer(initId) {
@@ -275,90 +337,129 @@
     html += '<div class="drawer-section"><h4>' + esc(t('drawerDownstream')) + '</h4><p style="margin:0;color:var(--s-muted);">' + (downstream.length ? esc(downstream.join(', ')) : esc(t('drawerNoDownstream'))) + '</p></div>';
     html += '<div class="drawer-section"><h4>' + esc(t('drawerBlocker')) + '</h4><p style="margin:0;padding:10px;background:var(--s-warning-bg);border-radius:6px;color:var(--s-ink);">' + esc(field(it, 'blocker')) + '</p></div>';
     html += '<div class="drawer-section"><h4>' + esc(t('drawerSteerCoAsk')) + '</h4><p style="margin:0;padding:10px;background:var(--s-surface-accent);border-radius:6px;color:var(--s-brand);font-weight:600;">' + esc(field(it, 'steerCoAsk')) + '</p></div>';
-    var drawer = document.getElementById('initDrawer');
-    drawer.innerHTML = html;
-    document.getElementById('initDrawerBackdrop').classList.add('open');
-    if (root.VROMotion) root.VROMotion.animateDrawerOpen(drawer);
-    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+    showDrawerHtml(html);
   }
-  function closeDrawer() { document.getElementById('initDrawerBackdrop').classList.remove('open'); }
+
+  function openRegionDrawer(regionId) {
+    var model = Engine.computePortfolio(data, {}, state.sim);
+    var reg = (model.regions || []).find(function (r) { return r.id === regionId; });
+    if (!reg) return;
+    var adkarNames = t('adkarNames');
+    var avgCol = reg.avgScore >= 75 ? 'badge-green' : (reg.avgScore >= 60 ? 'badge-amber' : 'badge-red');
+    var html = '<div class="drawer-head"><div><div class="badge badge-navy" style="margin-bottom:6px;">' + esc(reg.id + ' · ' + t('regionDrawerBadge')) + '</div><h3 style="margin:0;color:var(--s-ink);font-size:var(--p-fs-lg);">' + esc(field(reg, 'name')) + '</h3></div><button type="button" class="btn btn-ghost btn-sm" id="closeDrawerBtn">' + esc(t('drawerClose')) + '</button></div>';
+    html += '<div class="drawer-section"><h4>' + esc(t('regionDrawerAvg')) + '</h4><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;"><span class="badge ' + avgCol + '" style="font-size:var(--p-fs-md);padding:6px 12px;">' + reg.avgScore + ' / 100</span><span class="badge badge-slate">' + esc(t('regionDrawerActive') + ': ' + reg.initiativesActive) + '</span></div></div>';
+    html += '<div class="drawer-section"><h4>' + esc(t('drawerAdkar')) + '</h4><div class="adkar-bars">' + Engine.ADKAR_KEYS.map(function (k) { var val = reg[k], col = val >= 75 ? '#0D6E5B' : (val >= 58 ? '#B45309' : '#B91C1C'); return '<div class="adkar-bar-row"><span>' + esc(adkarNames[k]) + '</span><div class="bar-track"><div class="bar-fill" style="width:' + val + '%;background:' + col + ';"></div></div><strong class="num">' + val + '</strong></div>'; }).join('') + '</div></div>';
+    html += '<div class="drawer-section"><h4>' + esc(t('regionDrawerBlocking')) + '</h4><p style="margin:0;padding:10px;background:var(--s-warning-bg);border-radius:6px;color:var(--s-ink);font-weight:700;">' + esc((adkarNames[reg.blockingStage] || reg.blockingStage) + ' (' + reg.blockingScore + ' / 100)') + '</p></div>';
+    html += '<div class="drawer-section"><h4>' + esc(t('regionDrawerActionTitle')) + '</h4><p style="margin:0;padding:10px;background:var(--s-surface-accent);border-radius:6px;color:var(--s-brand);font-weight:600;">' + esc(t('regionDrawerActionDesc')) + '</p></div>';
+    showDrawerHtml(html);
+  }
+
+  function closeDrawer() {
+    var bd = document.getElementById('initDrawerBackdrop');
+    bd.classList.remove('open');
+    bd.setAttribute('aria-hidden', 'true');
+  }
+
+  function closeFlashReport() {
+    var fm = document.getElementById('flashModal');
+    fm.classList.remove('open');
+    fm.setAttribute('aria-hidden', 'true');
+    document.getElementById('flashModalContent').innerHTML = '';
+  }
 
   function openFlashReport() {
-    var model = Engine.computePortfolio(data, state.filters, state.sim), k = model.kpis;
+    var model = Engine.computePortfolio(data, state.filters, state.sim), k = model.kpis, sarUnit = t('unitSar');
     var topDecisions = model.raid.filter(function (r) { return r.escalation === 'SteerCo'; }).slice(0, 3);
     var html = '<div class="modal-actions no-print"><strong style="color:var(--s-ink);font-size:var(--p-fs-md);">' + esc(t('flashTitle')) + '</strong><div style="display:flex;gap:8px;"><button type="button" class="btn btn-primary btn-sm" id="printFlashBtn">' + esc(t('flashPrint')) + '</button><button type="button" class="btn btn-ghost btn-sm" id="closeFlashBtn">' + esc(t('flashClose')) + '</button></div></div>';
     html += '<p style="margin:0 0 12px;padding:10px 12px;background:var(--s-surface-alt);border-inline-start:4px solid var(--s-accent);font-weight:600;">' + esc(field(model, 'headline')) + '</p>';
     html += '<div class="flash-grid">' +
-      '<div class="flash-box"><div class="kpi-label">' + esc(t('kpiTarget')) + '</div><div class="kpi-num num" style="font-size:var(--p-fs-lg);">SAR ' + k.targetTotalM.toFixed(1) + 'M</div></div>' +
-      '<div class="flash-box"><div class="kpi-label">' + esc(t('kpiRunRate')) + '</div><div class="kpi-num num" style="font-size:var(--p-fs-lg);">SAR ' + k.l4TotalM.toFixed(1) + 'M</div></div>' +
-      '<div class="flash-box"><div class="kpi-label">' + esc(t('kpiAudited')) + '</div><div class="kpi-num num emerald" style="font-size:var(--p-fs-lg);">SAR ' + k.l5TotalM.toFixed(1) + 'M</div></div>' +
-      '<div class="flash-box"><div class="kpi-label">' + esc(t('kpiRisk')) + '</div><div class="kpi-num num crimson" style="font-size:var(--p-fs-lg);">SAR ' + k.simValueAtRiskM.toFixed(1) + 'M</div></div></div>';
+      '<div class="flash-box"><div class="kpi-label">' + esc(t('kpiTarget')) + '</div><div class="kpi-num num" style="font-size:var(--p-fs-lg);">' + esc(sarUnit) + ' ' + k.targetTotalM.toFixed(1) + 'M</div></div>' +
+      '<div class="flash-box"><div class="kpi-label">' + esc(t('kpiRunRate')) + '</div><div class="kpi-num num" style="font-size:var(--p-fs-lg);">' + esc(sarUnit) + ' ' + k.l4TotalM.toFixed(1) + 'M</div></div>' +
+      '<div class="flash-box"><div class="kpi-label">' + esc(t('kpiAudited')) + '</div><div class="kpi-num num emerald" style="font-size:var(--p-fs-lg);">' + esc(sarUnit) + ' ' + k.l5TotalM.toFixed(1) + 'M</div></div>' +
+      '<div class="flash-box"><div class="kpi-label">' + esc(t('kpiRisk')) + '</div><div class="kpi-num num crimson" style="font-size:var(--p-fs-lg);">' + esc(sarUnit) + ' ' + k.simValueAtRiskM.toFixed(1) + 'M</div></div></div>';
     html += '<h3 style="margin:0 0 8px;font-size:var(--p-fs-sm);color:var(--s-ink);">' + esc(t('flashTopDecisions')) + '</h3><ol style="margin:0;padding-inline-start:20px;display:grid;gap:6px;">' +
       topDecisions.map(function (d) { return '<li><strong>[' + d.initiativeId + '] ' + esc(field(d, 'title')) + '</strong> — ' + esc(field(d, 'mitigation')) + '</li>'; }).join('') + '</ol>';
     document.getElementById('flashModalContent').innerHTML = html;
-    document.getElementById('flashModal').classList.add('open');
-    document.getElementById('closeFlashBtn').addEventListener('click', function () { document.getElementById('flashModal').classList.remove('open'); });
+    var fm = document.getElementById('flashModal');
+    fm.classList.add('open');
+    fm.setAttribute('aria-hidden', 'false');
+    document.getElementById('closeFlashBtn').addEventListener('click', closeFlashReport);
     document.getElementById('printFlashBtn').addEventListener('click', function () { window.print(); });
   }
 
   /* Live 6-Slide Interactive Presentation Mode */
   function renderPresentSlide() {
     var model = Engine.computePortfolio(data, state.filters, state.sim), k = model.kpis;
+    var isAr = state.lang === 'ar', sarUnit = t('unitSar');
     var stage = document.getElementById('presentStage');
+    var sortedRegs = (model.regions || []).slice().sort(function (a, b) { return a.avgScore - b.avgScore; });
+    var r1 = sortedRegs[0], r2 = sortedRegs[1];
+    var adkarNames = t('adkarNames');
+    var slide5Sub = (r1 && r2)
+      ? (isAr
+        ? ('تركز الاختناقات في ' + r1.name_ar + ' (' + r1.avgScore + ') و' + r2.name_ar + ' (' + r2.avgScore + ') — أبرز نقطة تعثر: ' + (adkarNames[r1.blockingStage] || r1.blockingStage) + '.')
+        : ((adkarNames[r1.blockingStage] || r1.blockingStage) + ' bottlenecks in ' + r1.name_en + ' (' + r1.avgScore + ') and ' + r2.name_en + ' (' + r2.avgScore + ') drive regional deployment pacing.'))
+      : '';
+    var backlogM = Math.max(0, k.l4TotalM - k.l5TotalM).toFixed(1);
+
     var slides = [
       {
-        topic: '01 · Answer-First Executive Brief',
-        title: 'SAR ' + k.l4TotalM.toFixed(1) + 'M Run-Rate vs. SAR ' + k.l5TotalM.toFixed(1) + 'M Audited Realization',
+        topic: t('presSlide1Topic'),
+        title: isAr
+          ? (k.l4TotalM.toFixed(1) + ' مليون ريال تشغيل فعلي مقابل ' + k.l5TotalM.toFixed(1) + ' مليون مدقق مالياً')
+          : ('SAR ' + k.l4TotalM.toFixed(1) + 'M Run-Rate vs. SAR ' + k.l5TotalM.toFixed(1) + 'M Audited Realization'),
         sub: field(model, 'headline'),
         render: function (el) {
           el.innerHTML = '<div class="flash-grid" style="margin:10px 0 22px;">' +
-            '<div class="flash-box"><div class="kpi-label">' + esc(t('kpiTarget')) + '</div><div class="kpi-num num">SAR ' + k.targetTotalM.toFixed(1) + 'M</div></div>' +
-            '<div class="flash-box"><div class="kpi-label">' + esc(t('kpiCommitted')) + '</div><div class="kpi-num num">SAR ' + k.l3TotalM.toFixed(1) + 'M</div></div>' +
-            '<div class="flash-box"><div class="kpi-label">' + esc(t('kpiAudited')) + '</div><div class="kpi-num num emerald">SAR ' + k.l5TotalM.toFixed(1) + 'M</div></div>' +
-            '<div class="flash-box"><div class="kpi-label">' + esc(t('kpiRisk')) + '</div><div class="kpi-num num crimson">SAR ' + k.simValueAtRiskM.toFixed(1) + 'M</div></div></div>' +
+            '<div class="flash-box"><div class="kpi-label">' + esc(t('kpiTarget')) + '</div><div class="kpi-num num">' + esc(sarUnit) + ' ' + k.targetTotalM.toFixed(1) + 'M</div></div>' +
+            '<div class="flash-box"><div class="kpi-label">' + esc(t('kpiCommitted')) + '</div><div class="kpi-num num">' + esc(sarUnit) + ' ' + k.l3TotalM.toFixed(1) + 'M</div></div>' +
+            '<div class="flash-box"><div class="kpi-label">' + esc(t('kpiAudited')) + '</div><div class="kpi-num num emerald">' + esc(sarUnit) + ' ' + k.l5TotalM.toFixed(1) + 'M</div></div>' +
+            '<div class="flash-box"><div class="kpi-label">' + esc(t('kpiRisk')) + '</div><div class="kpi-num num crimson">' + esc(sarUnit) + ' ' + k.simValueAtRiskM.toFixed(1) + 'M</div></div></div>' +
             '<div id="presChart0" class="chart-box"></div>';
           Charts.renderWaterfall(document.getElementById('presChart0'), model, state.lang);
         }
       },
       {
-        topic: '02 · End-to-End Value Flow Sankey',
-        title: 'Portfolio Value Flow Across Pillars, Gates & Leakage',
-        sub: 'Tracing every SAR million from strategic mandates to verified budget realization.',
+        topic: t('presSlide2Topic'),
+        title: t('presSlide2Title'),
+        sub: t('presSlide2Sub'),
         render: function (el) { el.innerHTML = '<div id="presChart1" class="chart-box"></div>'; Charts.renderSankey(document.getElementById('presChart1'), model, state.lang, state.filters.pillarId, null); }
       },
       {
-        topic: '03 · Monthly Run-Rate & Slippage Exposure',
-        title: 'Trajectory & Schedule Slippage Risk Matrix',
-        sub: 'L4 active delivery versus L5 audit sign-off paired with 15-initiative slippage exposure.',
+        topic: t('presSlide3Topic'),
+        title: t('presSlide3Title'),
+        sub: t('presSlide3Sub'),
         render: function (el) {
           el.innerHTML = '<div class="grid-2-eq"><div id="presChart2a" class="chart-box"></div><div id="presChart2b" class="chart-box"></div></div>';
-          Charts.renderTrajectory(document.getElementById('presChart2a'), model, state.horizonMonths);
-          Charts.renderRiskMatrix(document.getElementById('presChart2b'), model, state.lang, function () {});
+          Charts.renderTrajectory(document.getElementById('presChart2a'), model, state.horizonMonths, state.lang);
+          Charts.renderRiskMatrix(document.getElementById('presChart2b'), model, state.lang, null);
         }
       },
       {
-        topic: '04 · Pillar Allocation & Stage-Gate Funnel',
-        title: '4 MECE Strategic Pillars & L0–L5 Sign-Off Funnel',
-        sub: 'Concentrated delivery maturity in Pillar P1 and P2 drives FY26 Finance realization.',
+        topic: t('presSlide4Topic'),
+        title: t('presSlide4Title'),
+        sub: t('presSlide4Sub'),
         render: function (el) {
           el.innerHTML = '<div class="grid-2-eq"><div id="presChart3a" class="chart-box"></div><div id="presChart3b" class="chart-box"></div></div>';
           Charts.renderPillarDonut(document.getElementById('presChart3a'), model, state.lang, state.filters.pillarId, null);
-          Charts.renderFunnel(document.getElementById('presChart3b'), model, state.filters.stage, state.lang, function () {});
+          Charts.renderFunnel(document.getElementById('presChart3b'), model, state.filters.stage, state.lang, null);
         }
       },
       {
-        topic: '05 · 16-Directorate Regional ADKAR Readiness',
-        title: 'National Change Readiness Heatmap Across 16 Directorates',
-        sub: 'Reinforcement (R) bottlenecks in Northern Borders (54.4) and Najran (57.2) drive regional deployment pacing.',
+        topic: t('presSlide5Topic'),
+        title: t('presSlide5Title'),
+        sub: slide5Sub,
         render: function (el) { el.innerHTML = '<div id="presChart4" class="chart-box"></div>'; Charts.renderAdkarMatrix(document.getElementById('presChart4'), model, state.lang, null); }
       },
       {
-        topic: '06 · SteerCo Priority Decisions & Governance',
-        title: 'Immediate Escalations & Top 8 Value Priorities',
-        sub: 'SteerCo action items to convert SAR ' + Math.max(0, k.l4TotalM - k.l5TotalM).toFixed(1) + 'M backlog into audited savings.',
+        topic: t('presSlide6Topic'),
+        title: t('presSlide6Title'),
+        sub: isAr
+          ? ('إجراءات اللجنة التوجيهية لتحويل ' + backlogM + ' مليون ريال بانتظار التدقيق إلى وفورات محققة.')
+          : ('SteerCo action items to convert SAR ' + backlogM + 'M backlog into audited savings.'),
         render: function (el) {
           var dec = model.raid.filter(function (r) { return r.escalation === 'SteerCo'; }).slice(0, 4);
-          el.innerHTML = '<table><thead><tr><th>ID</th><th>Escalation Decision</th><th>Initiative</th><th>Mitigation</th><th>Severity</th></tr></thead><tbody>' +
+          el.innerHTML = '<table><thead><tr><th>' + esc(t('colId')) + '</th><th>' + esc(t('presColEscDecision')) + '</th><th>' + esc(t('colRaidInit')) + '</th><th>' + esc(t('presColMitigation')) + '</th><th>' + esc(t('presColSeverity')) + '</th></tr></thead><tbody>' +
             dec.map(function (r) { return '<tr><td class="num"><strong>' + r.id + '</strong></td><td><strong>' + esc(field(r, 'title')) + '</strong></td><td class="num">' + r.initiativeId + '</td><td>' + esc(field(r, 'mitigation')) + '</td><td><span class="badge badge-red">' + r.severity + '</span></td></tr>'; }).join('') +
             '</tbody></table>';
         }
@@ -368,12 +469,18 @@
     state.presentIdx = idx;
     var s = slides[idx];
     document.getElementById('presentCounter').textContent = (idx + 1) + ' / ' + slides.length;
-    document.getElementById('presentTopic').textContent = s.topic;
+    document.getElementById('presentTopic').textContent = s.topic || t('presBarTopic');
     stage.innerHTML = '<div><h2 class="present-title">' + esc(s.title) + '</h2><p class="present-sub">' + esc(s.sub) + '</p></div><div id="presentBody"></div>';
     s.render(document.getElementById('presentBody'));
   }
 
-  function renderAll() {
+  function closePresentMode() {
+    var pm = document.getElementById('presentModal');
+    pm.classList.remove('open');
+    pm.setAttribute('aria-hidden', 'true');
+  }
+
+  function renderAll(opts) {
     var model = Engine.computePortfolio(data, state.filters, state.sim);
     var banner = document.getElementById('answerBanner');
     banner.classList.toggle('sim-active', model.isSimActive);
@@ -387,18 +494,15 @@
       renderAll();
     }
 
-    renderKpis(model);
+    renderKpis(model, Boolean(opts && opts.animateKpis));
     Charts.renderSankey(document.getElementById('sankeyChart'), model, state.lang, state.filters.pillarId, onPillarClick);
     Charts.renderWaterfall(document.getElementById('waterfallChart'), model, state.lang);
-    Charts.renderTrajectory(document.getElementById('trajectoryChart'), model, state.horizonMonths);
+    Charts.renderTrajectory(document.getElementById('trajectoryChart'), model, state.horizonMonths, state.lang);
     Charts.renderPillarDonut(document.getElementById('pillarDonutChart'), model, state.lang, state.filters.pillarId, onPillarClick);
     Charts.renderRiskMatrix(document.getElementById('riskMatrixChart'), model, state.lang, openDrawer);
     Charts.renderAdkarMatrix(document.getElementById('adkarMatrixChart'), model, state.lang, function (rid) {
-      var ll = REGION_COORDS[rid];
-      if (earthArt && ll) {
-        earthArt.set({ view: { lat: ll[0] - 1.2, lon: ll[1] - 0.1, aimLat: ll[0] + 0.6, aimLon: ll[1], bearing: 192, tilt: 44, dist: 0.65, fov: 24 } });
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      flyToRegion(rid);
+      openRegionDrawer(rid);
     });
     Charts.renderFunnel(document.getElementById('funnelChart'), model, state.filters.stage, state.lang, function (clickedStage) {
       state.filters.stage = state.filters.stage === clickedStage ? 'ALL' : clickedStage;
@@ -411,7 +515,16 @@
     renderSimulatorTab(model);
     renderRaidAndRegions(model);
     renderMethodology();
-    if (earthArt) earthArt.setDots(buildArtDots(model));
+    if (earthArt) {
+      var nextDots = buildArtDots(model);
+      var sig = dotsSignature(nextDots);
+      if (sig !== lastDotsSig) {
+        lastDotsSig = sig;
+        earthArt.setDots(nextDots);
+      }
+    }
+    var pm = document.getElementById('presentModal');
+    if (pm && pm.classList.contains('open')) renderPresentSlide();
     if (root.VROMotion) {
       root.VROMotion.animateChartBars(document.getElementById('tab-overview'));
       if (model.isSimActive) root.VROMotion.pulseShockedNodes(document.getElementById('dagChart'));
@@ -435,18 +548,32 @@
     document.getElementById('btnCamWest').addEventListener('click', function () { if (earthArt) earthArt.set({ view: Object.assign({}, CAMERAS.west) }); });
 
     document.getElementById('btnPresentMode').addEventListener('click', function () {
-      state.presentIdx = 0; renderPresentSlide();
-      document.getElementById('presentModal').classList.add('open');
+      state.presentIdx = 0;
+      renderPresentSlide();
+      var pm = document.getElementById('presentModal');
+      pm.classList.add('open');
+      pm.setAttribute('aria-hidden', 'false');
     });
-    document.getElementById('btnPresClose').addEventListener('click', function () { document.getElementById('presentModal').classList.remove('open'); });
+    document.getElementById('btnPresClose').addEventListener('click', closePresentMode);
     document.getElementById('btnPresPrev').addEventListener('click', function () { state.presentIdx -= 1; renderPresentSlide(); });
     document.getElementById('btnPresNext').addEventListener('click', function () { state.presentIdx += 1; renderPresentSlide(); });
+    document.getElementById('presentModal').addEventListener('click', function (e) { if (e.target === e.currentTarget) closePresentMode(); });
+
     document.addEventListener('keydown', function (ev) {
       var pm = document.getElementById('presentModal');
-      if (!pm || !pm.classList.contains('open')) return;
-      if (ev.key === 'Escape') pm.classList.remove('open');
-      else if (ev.key === 'ArrowRight') { state.presentIdx += 1; renderPresentSlide(); }
-      else if (ev.key === 'ArrowLeft') { state.presentIdx -= 1; renderPresentSlide(); }
+      var fm = document.getElementById('flashModal');
+      var dr = document.getElementById('initDrawerBackdrop');
+      if (ev.key === 'Escape') {
+        if (pm && pm.classList.contains('open')) closePresentMode();
+        else if (fm && fm.classList.contains('open')) closeFlashReport();
+        else if (dr && dr.classList.contains('open')) closeDrawer();
+        return;
+      }
+      if (pm && pm.classList.contains('open')) {
+        var step = state.lang === 'ar' ? -1 : 1;
+        if (ev.key === 'ArrowRight') { state.presentIdx += step; renderPresentSlide(); }
+        else if (ev.key === 'ArrowLeft') { state.presentIdx -= step; renderPresentSlide(); }
+      }
     });
 
     document.getElementById('btnLangToggle').addEventListener('click', function () { state.lang = state.lang === 'en' ? 'ar' : 'en'; applyTranslations(); renderAll(); });
@@ -503,13 +630,13 @@
     document.getElementById('raidTypeFilter').addEventListener('change', function (e) { state.raidType = e.target.value; renderAll(); });
     document.getElementById('initDrawerBackdrop').addEventListener('click', function (e) { if (e.target === e.currentTarget) closeDrawer(); });
     document.getElementById('btnFlashReport').addEventListener('click', openFlashReport);
-    document.getElementById('flashModal').addEventListener('click', function (e) { if (e.target === e.currentTarget) e.currentTarget.classList.remove('open'); });
+    document.getElementById('flashModal').addEventListener('click', function (e) { if (e.target === e.currentTarget) closeFlashReport(); });
   }
 
   applyTheme(state.theme);
   applyTranslations();
   initEarthArt(Engine.computePortfolio(data, state.filters, state.sim));
   bindEvents();
-  renderAll();
+  renderAll({ animateKpis: true });
   if (root.VROMotion) root.VROMotion.animateEntrance();
 }(typeof self !== 'undefined' ? self : this));
