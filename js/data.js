@@ -9,7 +9,7 @@ window.VRO_DATA = {
     "entity_ar": "نموذج استرشادي لمكتب تحقيق الرؤية في جهة حكومية سعودية (بيانات محاكاة)",
     "disclaimer_en": "Illustrative / Synthetic KSA Dataset modeled on Saudi Vision 2030 VRO stage-gate practices. No confidential or proprietary government data is included.",
     "disclaimer_ar": "بيانات محاكاة استرشادية (Illustrative / Synthetic KSA Dataset) مصممة وفق منهجيات مكاتب تحقيق الرؤية (VRO) في رؤية السعودية 2030، ولا تحتوي على أي بيانات حكومية حقيقية أو سرية.",
-    "asOfDate": "2026-12-13",
+    "asOfDate": "2026-12-23",
     "currency": "SAR M",
     "author": {
       "name_en": "Abdulaziz Auqab Alharbi",
@@ -758,7 +758,15 @@ window.VRO_DATA = {
       "owner_ar": "قائدا التقنية والمشتريات",
       "escalation": "SteerCo",
       "mitigation_en": "Assign dedicated vendor sprint team and decouple invoice staging table by Dec 28.",
-      "mitigation_ar": "تخصيص فريق تكامل متفرغ من المورد وفصل جدول الفواتير المرحلي قبل 28 ديسمبر."
+      "mitigation_ar": "تخصيص فريق تكامل متفرغ من المورد وفصل جدول الفواتير المرحلي قبل 28 ديسمبر.",
+      "dueDate": "2026-12-28",
+      "status": "Escalated",
+      "linkedMilestone_en": "API Spec Frozen",
+      "linkedMilestone_ar": "تثبيت مواصفات الربط",
+      "decisionId": "DEC-01",
+      "actionId": "CA-01",
+      "escalationTrigger_en": "Escalate to SteerCo if API sign-off slips > 5 business days or UAT falls below 95% pass rate",
+      "escalationTrigger_ar": "التصعيد للجنة التوجيهية عند تأخر اعتماد واجهة الربط أكثر من 5 أيام عمل أو هبوط نجاح الاختبار عن 95%"
     },
     {
       "id": "RAID-02",
@@ -772,7 +780,15 @@ window.VRO_DATA = {
       "owner_ar": "قائد تقارير مكتب الرؤية",
       "escalation": "SteerCo",
       "mitigation_en": "Launch Phase-1 dashboard using validated INIT-01/05/09 feeds while INIT-10 catches up.",
-      "mitigation_ar": "إطلاق المرحلة الأولى بالبيانات الجاهزة (01/05/09) بالتوازي مع استكمال ربط INIT-10."
+      "mitigation_ar": "إطلاق المرحلة الأولى بالبيانات الجاهزة (01/05/09) بالتوازي مع استكمال ربط INIT-10.",
+      "dueDate": "2026-12-30",
+      "status": "Escalated",
+      "linkedMilestone_en": "Live Feeds Connected",
+      "linkedMilestone_ar": "ربط البيانات الحية",
+      "decisionId": "DEC-02",
+      "actionId": "CA-03",
+      "escalationTrigger_en": "Escalate to SteerCo if > 2 priority feeds remain disconnected 7 days before monthly briefing",
+      "escalationTrigger_ar": "التصعيد للجنة التوجيهية إذا بقيت أكثر من قناتي بيانات رئيسيتين غير متصلتين قبل الإحاطة الشهرية بـ 7 أيام"
     },
     {
       "id": "RAID-03",
@@ -786,7 +802,15 @@ window.VRO_DATA = {
       "owner_ar": "قائد هندسة الإجراءات",
       "escalation": "SteerCo",
       "mitigation_en": "Issue binding executive circular retiring physical logbooks in all 16 regions.",
-      "mitigation_ar": "إصدار تعميم تنفيذي ملزم بإيقاف السجلات الورقية في جميع المناطق الـ 16."
+      "mitigation_ar": "إصدار تعميم تنفيذي ملزم بإيقاف السجلات الورقية في جميع المناطق الـ 16.",
+      "dueDate": "2027-01-02",
+      "status": "Escalated",
+      "linkedMilestone_en": "Legacy Paper Sunset",
+      "linkedMilestone_ar": "إلغاء الأرشيف الورقي",
+      "decisionId": "DEC-03",
+      "actionId": "CA-05",
+      "escalationTrigger_en": "Escalate to Deputy Minister if any directorate logs > 5% paper routing after Jan 15",
+      "escalationTrigger_ar": "التصعيد لنائب الرئيس إذا سجلت أي إدارة أكثر من 5% معاملات ورقية بعد 15 يناير"
     },
     {
       "id": "RAID-04",
@@ -800,7 +824,15 @@ window.VRO_DATA = {
       "owner_ar": "قائدا الذكاء الاصطناعي والحوكمة",
       "escalation": "SteerCo",
       "mitigation_en": "Restrict V1 corpus to public circulars and anonymized letter templates inside sovereign cloud.",
-      "mitigation_ar": "حصر الإصدار الأول في التعاميم العامة والقوالب مجهولة الهوية داخل السحابة الوطنية."
+      "mitigation_ar": "حصر الإصدار الأول في التعاميم العامة والقوالب مجهولة الهوية داخل السحابة الوطنية.",
+      "dueDate": "2027-01-08",
+      "status": "Escalated",
+      "linkedMilestone_en": "PDPL Clearance",
+      "linkedMilestone_ar": "اعتماد سدايا PDPL",
+      "decisionId": "DEC-05",
+      "actionId": "CA-08",
+      "escalationTrigger_en": "Escalate to SteerCo if PDPL classification review exceeds 6 weeks without interim waiver",
+      "escalationTrigger_ar": "التصعيد للجنة التوجيهية إذا تجاوزت مراجعة تصنيف البيانات 6 أسابيع دون إعفاء تجريبي مؤقت"
     },
     {
       "id": "RAID-05",
@@ -814,7 +846,15 @@ window.VRO_DATA = {
       "owner_ar": "مدير المشتريات الاستراتيجية",
       "escalation": "SteerCo",
       "mitigation_en": "Enforce hard ERP PO block for uncatalogued items exceeding SAR 25,000.",
-      "mitigation_ar": "تفعيل حظر آلي في نظام المشتريات لأي طلب غير مصنف يتجاوز 25 ألف ريال."
+      "mitigation_ar": "تفعيل حظر آلي في نظام المشتريات لأي طلب غير مصنف يتجاوز 25 ألف ريال.",
+      "dueDate": "2027-01-05",
+      "status": "Escalated",
+      "linkedMilestone_en": "Tail-Spend < 8%",
+      "linkedMilestone_ar": "خفض المبعثر < 8%",
+      "decisionId": "DEC-04",
+      "actionId": "CA-06",
+      "escalationTrigger_en": "Escalate to CFO if uncatalogued POs exceed SAR 250K in any single month",
+      "escalationTrigger_ar": "التصعيد للمدير المالي إذا تجاوزت أوامر الشراء خارج العقود الإطارية 250 ألف ريال في شهر واحد"
     },
     {
       "id": "RAID-06",
@@ -828,7 +868,15 @@ window.VRO_DATA = {
       "owner_ar": "قائد إدارة التغيير",
       "escalation": "VRO Lead",
       "mitigation_en": "Run localized Arabic micro-workshops and assign regional change champions per directorate.",
-      "mitigation_ar": "تنفيذ ورش تطبيقية قصيرة وتعيين بطل تغيير معتمد داخل كل إدارة مناطقية."
+      "mitigation_ar": "تنفيذ ورش تطبيقية قصيرة وتعيين بطل تغيير معتمد داخل كل إدارة مناطقية.",
+      "dueDate": "2027-01-12",
+      "status": "Mitigating",
+      "linkedMilestone_en": "Post-Training Reinforcement",
+      "linkedMilestone_ar": "متابعة التعزيز",
+      "decisionId": null,
+      "actionId": "CA-09",
+      "escalationTrigger_en": "Escalate to VRO Director if Ability or Reinforcement stays < 55 after 2-week coaching wave",
+      "escalationTrigger_ar": "التصعيد لمدير مكتب تحقيق الرؤية إذا بقي مؤشرا القدرة أو التعزيز دون 55 بعد أسبوعي التمكين"
     },
     {
       "id": "RAID-07",
@@ -842,7 +890,15 @@ window.VRO_DATA = {
       "owner_ar": "قائدا تجربة المستفيد والمالية",
       "escalation": "VRO Lead",
       "mitigation_en": "Lock headcount reallocation agreement with HR & Finance prior to L5 audit.",
-      "mitigation_ar": "تثبيت خطة إعادة توزيع المهام مع الموارد البشرية والمالية قبل التدقيق النهائي."
+      "mitigation_ar": "تثبيت خطة إعادة توزيع المهام مع الموارد البشرية والمالية قبل التدقيق النهائي.",
+      "dueDate": "2026-12-26",
+      "status": "Mitigating",
+      "linkedMilestone_en": "L5 Finance Verification",
+      "linkedMilestone_ar": "التحقق المالي L5",
+      "decisionId": null,
+      "actionId": "CA-10",
+      "escalationTrigger_en": "Escalate to Finance Partner if FTE reallocation memo is unsigned 10 days before Q4 audit close",
+      "escalationTrigger_ar": "التصعيد للشريك المالي إذا لم يُوقّع محضر إعادة توزيع الساعات قبل إغلاق تدقيق الربع الرابع بـ 10 أيام"
     },
     {
       "id": "RAID-08",
@@ -856,7 +912,15 @@ window.VRO_DATA = {
       "owner_ar": "قائد الأصول والمرافق",
       "escalation": "VRO Lead",
       "mitigation_en": "Extract top 20 facility leases immediately rather than waiting for full tail-spend cleanup.",
-      "mitigation_ar": "حصر أكبر 20 عقد صيانة وتشغيل فوراً دون انتظار إغلاق بقية المشتريات."
+      "mitigation_ar": "حصر أكبر 20 عقد صيانة وتشغيل فوراً دون انتظار إغلاق بقية المشتريات.",
+      "dueDate": "2027-01-15",
+      "status": "Open",
+      "linkedMilestone_en": "L2 Business Case",
+      "linkedMilestone_ar": "دراسة الجدوى L2",
+      "decisionId": null,
+      "actionId": "CA-07",
+      "escalationTrigger_en": "Escalate to VRO Director if top 20 facility leases remain unmapped past Jan 15",
+      "escalationTrigger_ar": "التصعيد لمدير مكتب تحقيق الرؤية إذا لم تُحصر أكبر 20 عقد صيانة وتشغيل قبل 15 يناير"
     },
     {
       "id": "RAID-09",
@@ -870,7 +934,15 @@ window.VRO_DATA = {
       "owner_ar": "قائد العمليات الميدانية",
       "escalation": "VRO Lead",
       "mitigation_en": "Publish transparent road-distance methodology and 14-day exception appeal window.",
-      "mitigation_ar": "نشر معيار حساب المسافات بشفافية مع نافذة اعتراض لمدة 14 يوماً للحالات الخاصة."
+      "mitigation_ar": "نشر معيار حساب المسافات بشفافية مع نافذة اعتراض لمدة 14 يوماً للحالات الخاصة.",
+      "dueDate": "2027-01-18",
+      "status": "Open",
+      "linkedMilestone_en": "Overtime -18%",
+      "linkedMilestone_ar": "خفض الإضافي 18%",
+      "decisionId": null,
+      "actionId": "CA-04",
+      "escalationTrigger_en": "Escalate to Operations VP if > 10 exception appeals remain open beyond 14-day SLA",
+      "escalationTrigger_ar": "التصعيد لنائب العمليات إذا بقيت أكثر من 10 اعتراضات استثناء مفتوحة بعد مهلة 14 يوماً"
     },
     {
       "id": "RAID-10",
@@ -884,7 +956,15 @@ window.VRO_DATA = {
       "owner_ar": "قائد عمليات الموارد البشرية",
       "escalation": "VRO Lead",
       "mitigation_en": "Prepare two-tier fallback configuration in HRIS if operational shift carve-out is kept.",
-      "mitigation_ar": "تجهيز إعداد ثنائي المسار في النظام في حال استمرار استثناء المناوبين."
+      "mitigation_ar": "تجهيز إعداد ثنائي المسار في النظام في حال استمرار استثناء المناوبين.",
+      "dueDate": "2027-01-20",
+      "status": "Mitigating",
+      "linkedMilestone_en": "Policy Harmonized",
+      "linkedMilestone_ar": "توحيد اللائحة",
+      "decisionId": null,
+      "actionId": "CA-02",
+      "escalationTrigger_en": "Escalate to HR Committee Chair if civil/shift calendar conflict misses January docket",
+      "escalationTrigger_ar": "التصعيد لرئيس لجنة الموارد البشرية إذا تعذر إدراج توحيد الإجازات في جدول اجتماع يناير"
     },
     {
       "id": "RAID-11",
@@ -898,7 +978,15 @@ window.VRO_DATA = {
       "owner_ar": "قائد حوكمة الموردين",
       "escalation": "VRO Lead",
       "mitigation_en": "Provide 60-day onboarding grace period with supplier portal compliance guide.",
-      "mitigation_ar": "منح مهلة 60 يوماً للموردين الجدد مع دليل إرشادي مبسط للتسجيل."
+      "mitigation_ar": "منح مهلة 60 يوماً للموردين الجدد مع دليل إرشادي مبسط للتسجيل.",
+      "dueDate": "2027-01-25",
+      "status": "Open",
+      "linkedMilestone_en": "L3 Business Case",
+      "linkedMilestone_ar": "اعتماد الجدوى L3",
+      "decisionId": null,
+      "actionId": null,
+      "escalationTrigger_en": "Escalate to Procurement Lead if < 70% of Tier-1 SME vendors submit LCGPA scorecards by Day 45",
+      "escalationTrigger_ar": "التصعيد لقائد المشتريات إذا لم يقدم 70% من موردي الفئة الأولى شهادات المحتوى المحلي خلال 45 يوماً"
     },
     {
       "id": "RAID-12",
@@ -912,7 +1000,15 @@ window.VRO_DATA = {
       "owner_ar": "قائد العمليات الرقمية",
       "escalation": "VRO Lead",
       "mitigation_en": "Automated quarterly elastic scaling review built into cloud SLA.",
-      "mitigation_ar": "مراجعة ربع سنوية آلية لسعة الاستضافة ضمن اتفاقية مستوى الخدمة."
+      "mitigation_ar": "مراجعة ربع سنوية آلية لسعة الاستضافة ضمن اتفاقية مستوى الخدمة.",
+      "dueDate": "2026-12-20",
+      "status": "Closed",
+      "linkedMilestone_en": "Finance Value Audit Closed",
+      "linkedMilestone_ar": "إغلاق التدقيق المالي L5",
+      "decisionId": null,
+      "actionId": null,
+      "escalationTrigger_en": "Reopen automatically if quarterly licensing volume deviates > +/-10% from FY26 baseline",
+      "escalationTrigger_ar": "يُعاد الفتح تلقائياً إذا انحرف حجم التراخيص الربع سنوي بأكثر من 10% عن خط أساس 2026"
     }
   ],
   "regions": [
@@ -1091,6 +1187,506 @@ window.VRO_DATA = {
       "Ab": 45,
       "R": 41,
       "initiativesActive": 10
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DEC-01",
+      "initiativeId": "INIT-07",
+      "raidIds": [
+        "RAID-01"
+      ],
+      "linkedActionIds": [
+        "CA-01",
+        "CA-02"
+      ],
+      "title_en": "ERP Three-Way Match Integration Recovery",
+      "title_ar": "خطة إنقاذ ربط المطابقة الثلاثية في نظام ERP",
+      "variance_en": "INIT-07 is 3 months delayed (Red) because ERP API integration depends on unfinished INIT-02 workflow hooks, blocking SAR 10.0M L3 commitment from reaching L4.",
+      "variance_ar": "المبادرة INIT-07 متأخرة 3 أشهر (حرج) بسبب اعتماد ربط واجهة ERP على تكامل محرك المعاملات INIT-02، مما يجمّد تحويل 10.0 مليون ريال إلى التشغيل الفعلي L4.",
+      "authority_en": "Executive SteerCo Chair & IT / Procurement VPs",
+      "authority_ar": "رئيس اللجنة التوجيهية ونائبا التقنية والمشتريات",
+      "dueDate": "2026-12-28",
+      "delayImpactM": 2.8,
+      "delayImpactDesc_en": "Each 4-week slip erodes ~SAR 0.9M annualized SLA savings and forces manual 3-way invoice reconciliation across 16 directorates.",
+      "delayImpactDesc_ar": "كل تأخير لمدة 4 أسابيع يُفقد المحفظة نحو 0.9 مليون ريال من وفورات اتفاقيات الخدمة ويبقي المطابقة اليدوية في 16 منطقة.",
+      "escalationPath_en": "P2P Lead → VRO Director → Executive SteerCo Chair (if unresolved > 5 days)",
+      "escalationPath_ar": "قائد الشراء والدفع ← مدير مكتب تحقيق الرؤية ← رئيس اللجنة التوجيهية (عند تجاوز 5 أيام)",
+      "status": "Pending Decision",
+      "recommendation_en": "Approve Option A: fast-track a 3-week dedicated vendor integration sprint and decouple the invoice staging table to recover L4 launch by Q1.",
+      "recommendation_ar": "اعتماد البديل (أ): إطلاق فريق تكامل عاجل لمدة 3 أسابيع مع فصل جدول الفواتير المرحلي لاستعادة إطلاق L4 في الربع الأول.",
+      "options": [
+        {
+          "id": "A",
+          "label_en": "Dedicated vendor sprint + invoice staging table decouple",
+          "label_ar": "فريق تكامل عاجل من المورد + فصل جدول الفواتير المرحلي",
+          "costM": 0.45,
+          "timeImpact_en": "Recovers 2.0 months (L4 Go-Live Feb 2027)",
+          "timeImpact_ar": "يستعيد شهرين (إطلاق L4 في فبراير 2027)",
+          "tradeoff_en": "Requires short-term IT vendor overtime and parallel staging QA.",
+          "tradeoff_ar": "يتطلب تكلفة إضافية محدودة واختبارات جودة متوازية للجدول المرحلي.",
+          "recommended": true
+        },
+        {
+          "id": "B",
+          "label_en": "Defer full ERP API to Q2 with interim manual audit controls",
+          "label_ar": "تأجيل ربط ERP للربع الثاني مع رقابة تدقيق يدوية مؤقتة",
+          "costM": 0.1,
+          "timeImpact_en": "+3 months slippage (L4 delayed to Q2 2027)",
+          "timeImpact_ar": "تأخير إضافي 3 أشهر (تأجيل L4 للربع الثاني 2027)",
+          "tradeoff_en": "Saves immediate vendor spend but sustains SLA leakage and rework.",
+          "tradeoff_ar": "يوفّر تكلفة المورد حالياً لكنه يطيل تسرب الوفورات وعبء المراجعة اليدوية.",
+          "recommended": false
+        },
+        {
+          "id": "C",
+          "label_en": "Replace middleware vendor with alternative integrator",
+          "label_ar": "استبدال مورد الوسيط التقني بمكمّل أنظمة بديل",
+          "costM": 1.2,
+          "timeImpact_en": "+5 months re-tendering & onboarding delay",
+          "timeImpact_ar": "تأخير +5 أشهر لإعادة الطرح ونقل المعرفة",
+          "tradeoff_en": "Higher long-term flexibility but unacceptable FY27 value erosion.",
+          "tradeoff_ar": "مرونة أعلى مستقبلاً لكن بتكلفة وزمن غير مقبولين لأثر 2027.",
+          "recommended": false
+        }
+      ]
+    },
+    {
+      "id": "DEC-02",
+      "initiativeId": "INIT-14",
+      "raidIds": [
+        "RAID-02"
+      ],
+      "linkedActionIds": [
+        "CA-03",
+        "CA-04"
+      ],
+      "title_en": "Executive KPI Telemetry Phased Go-Live & Dictionary Lock",
+      "title_ar": "الإطلاق المرحلي لمنصة المؤشرات التنفيذية واعتماد القاموس الموحد",
+      "variance_en": "INIT-14 is 3 months behind schedule (Red) waiting for INIT-10 field shift feeds and inconsistent regional KPI definitions.",
+      "variance_ar": "المبادرة INIT-14 متأخرة 3 أشهر (حرج) بانتظار بيانات المناوبات الميدانية INIT-10 وبسبب تفاوت تعريف المؤشرات بين المناطق.",
+      "authority_en": "Executive SteerCo & VRO Director",
+      "authority_ar": "اللجنة التوجيهية ومدير مكتب تحقيق الرؤية",
+      "dueDate": "2026-12-30",
+      "delayImpactM": 2.4,
+      "delayImpactDesc_en": "Leaves leadership blind to weekly variance signals across SAR 42M+ in regional and governance initiatives.",
+      "delayImpactDesc_ar": "يُبقي الإدارة العليا دون رؤية أسبوعية للانحرافات الحرجة عبر مبادرات تتجاوز 42 مليون ريال.",
+      "escalationPath_en": "VRO Reporting Lead → VRO Director → Executive SteerCo",
+      "escalationPath_ar": "قائد تقارير مكتب الرؤية ← مدير مكتب تحقيق الرؤية ← اللجنة التوجيهية",
+      "status": "Pending Decision",
+      "recommendation_en": "Approve Option A: launch Phase-1 executive cockpit immediately using verified INIT-01/05/09 feeds and mandate the locked KPI dictionary across all 16 directorates.",
+      "recommendation_ar": "اعتماد البديل (أ): إطلاق المرحلة الأولى فوراً بالبيانات الموثوقة (01/05/09) وفرض قاموس المؤشرات الموحد في جميع المناطق الـ 16.",
+      "options": [
+        {
+          "id": "A",
+          "label_en": "Phased Go-Live with validated INIT-01/05/09 feeds + lock KPI dictionary",
+          "label_ar": "إطلاق مرحلي ببيانات INIT-01/05/09 الموثقة + اعتماد قاموس المؤشرات",
+          "costM": 0.15,
+          "timeImpact_en": "Restores live executive visibility in 2 weeks",
+          "timeImpact_ar": "يستعيد الرؤية التنفيذية الحية خلال أسبوعين",
+          "tradeoff_en": "Field shift panel displays T-7 snapshot until INIT-10 finishes.",
+          "tradeoff_ar": "تظهر بيانات المناوبات الميدانية بتحديث أسبوعي مؤقت لحين اكتمال INIT-10.",
+          "recommended": true
+        },
+        {
+          "id": "B",
+          "label_en": "Hold full cockpit launch until INIT-10 telemetry stabilizes",
+          "label_ar": "إيقاف إطلاق المنصة بالكامل لحين استقرار تغذية INIT-10",
+          "costM": 0.0,
+          "timeImpact_en": "+2.5 months further blind spot for SteerCo",
+          "tradeoff_en": "Avoids partial release but delays executive decision cadence.",
+          "timeImpact_ar": "تأخير إضافي شهرين ونصف في الرؤية التنفيذية",
+          "tradeoff_ar": "يتجنب الإطلاق الجزئي لكنه يؤخر إيقاع اتخاذ القرار.",
+          "recommended": false
+        },
+        {
+          "id": "C",
+          "label_en": "Commission interim manual weekly Excel briefing pack",
+          "label_ar": "إعداد حزمة تقارير إكسل يدوية أسبوعية كحل مؤقت",
+          "costM": 0.25,
+          "timeImpact_en": "1-week stopgap with high reconciliation error risk",
+          "timeImpact_ar": "حل مؤقت خلال أسبوع مع مخاطر أخطاء مطابقة عالية",
+          "tradeoff_en": "Consumes 18 analyst hrs/week and lacks live RAID linkage.",
+          "tradeoff_ar": "يستهلك 18 ساعة عمل محلل أسبوعياً دون ربط حي بالمخاطر والاعتماديات.",
+          "recommended": false
+        }
+      ]
+    },
+    {
+      "id": "DEC-03",
+      "initiativeId": "INIT-02",
+      "raidIds": [
+        "RAID-03"
+      ],
+      "linkedActionIds": [
+        "CA-05"
+      ],
+      "title_en": "Mandatory Digital-Only Routing & Legacy Paper Sunset",
+      "title_ar": "إلزامية المسار الرقمي الموحد وإيقاف الأرشفة الورقية الموازية",
+      "variance_en": "3 regional directorates continue parallel paper archiving, causing 1-month drag on INIT-02 and blocking downstream INIT-04 and INIT-07 API readiness.",
+      "variance_ar": "تواصل 3 إدارات مناطقية الأرشفة الورقية الموازية مما يؤخر INIT-02 شهراً كاملاً ويعطّل جاهزية المبادرتين INIT-04 وINIT-07.",
+      "authority_en": "Deputy Minister & Legal / Compliance Director",
+      "authority_ar": "نائب الرئيس ومدير الشؤون القانونية والامتثال",
+      "dueDate": "2027-01-02",
+      "delayImpactM": 1.5,
+      "delayImpactDesc_en": "Prolongs duplicate handling costs and creates downstream cascade risk across 3 dependent initiatives (INIT-04, INIT-07, INIT-10).",
+      "delayImpactDesc_ar": "يديم تكاليف العمل المزدوج ويولّد خطر تداعي التأخير على 3 مبادرات تابعة (04 و07 و10).",
+      "escalationPath_en": "Enterprise Process Lead → Legal Director → Deputy Minister",
+      "escalationPath_ar": "قائد هندسة الإجراءات ← مدير الشؤون القانونية ← نائب الرئيس",
+      "status": "Pending Decision",
+      "recommendation_en": "Approve Option A: issue a binding digital-only circular effective Jan 1 with a 14-day compliance audit cutoff across all 16 directorates.",
+      "recommendation_ar": "اعتماد البديل (أ): إصدار تعميم ملزم بالمسار الرقمي فقط اعتباراً من 1 يناير مع مهلة تدقيق امتثال 14 يوماً لجميع المناطق.",
+      "options": [
+        {
+          "id": "A",
+          "label_en": "Binding Jan 1 digital-only circular + 14-day audit cutoff",
+          "label_ar": "تعميم ملزم بالمسار الرقمي من يناير + تدقيق امتثال خلال 14 يوماً",
+          "costM": 0.0,
+          "timeImpact_en": "Unblocks INIT-04/07 handoff within 3 weeks",
+          "timeImpact_ar": "يفك ارتباط INIT-04 و07 خلال 3 أسابيع",
+          "tradeoff_en": "Requires brief legal sign-off memo for digital signature parity.",
+          "tradeoff_ar": "يتطلب مذكرة قانونية سريعة لتأكيد حجية التوقيع الإلكتروني.",
+          "recommended": true
+        },
+        {
+          "id": "B",
+          "label_en": "Extend parallel paper archiving in 3 regions until Q2",
+          "label_ar": "تمديد الأرشفة الورقية الموازية في 3 مناطق حتى الربع الثاني",
+          "costM": 0.35,
+          "timeImpact_en": "+3 months drag on paper-free SLA & downstream APIs",
+          "timeImpact_ar": "تأخير إضافي +3 أشهر للأتمتة الكاملة والمبادرات التابعة",
+          "tradeoff_en": "Minimizes regional pushback but sustains duplicate archiving.",
+          "tradeoff_ar": "يخفف المقاومة الميدانية مؤقتاً لكنه يكرّس الازدواجية والتأخير.",
+          "recommended": false
+        }
+      ]
+    },
+    {
+      "id": "DEC-04",
+      "initiativeId": "INIT-06",
+      "raidIds": [
+        "RAID-05"
+      ],
+      "linkedActionIds": [
+        "CA-06",
+        "CA-07"
+      ],
+      "title_en": "Hard ERP PO Block on Non-Catalog Spend Above SAR 25K",
+      "title_ar": "تفعيل حظر آلي في نظام المشتريات للطلبات خارج العقود فوق 25 ألف ريال",
+      "variance_en": "INIT-06 is 2 months behind target (Amber) with SAR 2.3M gap vs. L3 committed savings as branches bypass central framework agreements.",
+      "variance_ar": "المبادرة INIT-06 متأخرة شهرين (مراقبة) بفجوة 2.3 مليون ريال عن المعتمد L3 نتيجة استمرار الشراء المباشر خارج العقود الإطارية.",
+      "authority_en": "Procurement Committee Chair & CFO",
+      "authority_ar": "رئيس لجنة المشتريات والمدير المالي",
+      "dueDate": "2027-01-05",
+      "delayImpactM": 2.7,
+      "delayImpactDesc_en": "Uncontrolled tail-spend erodes 12–18% negotiated rebate volume and stalls INIT-15 facility contract consolidation.",
+      "delayImpactDesc_ar": "يُضعف الشراء المبعثر وفورات الخصم التفاوضي بنسبة 12–18% ويعطّل حصر عقود المرافق في INIT-15.",
+      "escalationPath_en": "Strategic Sourcing Manager → CFO → Procurement Committee Chair",
+      "escalationPath_ar": "مدير المشتريات الاستراتيجية ← المدير المالي ← رئيس لجنة المشتريات",
+      "status": "Pending Decision",
+      "recommendation_en": "Approve Option A: enforce a hard ERP PO block above SAR 25K paired with a 48-hour emergency exception workflow so urgent operations never stop.",
+      "recommendation_ar": "اعتماد البديل (أ): تفعيل الحظر الآلي فوق 25 ألف ريال مع مسار استثناء عاجل خلال 48 ساعة لضمان عدم تعطل العمليات الطارئة.",
+      "options": [
+        {
+          "id": "A",
+          "label_en": "Hard ERP PO block > SAR 25K + 48h emergency exception SLA",
+          "label_ar": "حظر آلي في ERP فوق 25 ألف ريال + مسار استثناء طارئ خلال 48 ساعة",
+          "costM": 0.05,
+          "timeImpact_en": "Cuts tail-spend below 8% within 6 weeks",
+          "timeImpact_ar": "يخفض المشتريات المبعثرة دون 8% خلال 6 أسابيع",
+          "tradeoff_en": "Short transition spike in exception tickets during weeks 1–2.",
+          "tradeoff_ar": "ارتفاع مؤقت في طلبات الاستثناء خلال أول أسبوعين من التطبيق.",
+          "recommended": true
+        },
+        {
+          "id": "B",
+          "label_en": "Soft warning banner + monthly non-compliance report only",
+          "label_ar": "تحذير غير ملزم في النظام + تقرير شهري لعدم الامتثال فقط",
+          "costM": 0.0,
+          "timeImpact_en": "Low behavioral impact; ~SAR 1.8M annual leakage persists",
+          "timeImpact_ar": "أثر سلوكي ضعيف واستمرار تسرب ~1.8 مليون ريال سنوياً",
+          "tradeoff_en": "Zero operational friction but misses L5 audit target.",
+          "tradeoff_ar": "بلا احتكاك تشغيلي لكنه يضعف تحقيق مستهدف التدقيق L5.",
+          "recommended": false
+        },
+        {
+          "id": "C",
+          "label_en": "Raise direct-PO threshold to SAR 75K for remote directorates",
+          "label_ar": "رفع حد الشراء المباشر إلى 75 ألف ريال للمناطق النائية",
+          "costM": 0.0,
+          "timeImpact_en": "Creates pricing inconsistency across regions",
+          "timeImpact_ar": "يُحدث تفاوتاً في الأسعار وتراجعاً في وفورات الحجم",
+          "tradeoff_en": "Simplifies remote purchases but weakens framework leverage.",
+          "tradeoff_ar": "يسهّل الشراء الميداني لكنه يضعف القوة التفاوضية للعقود الموحدة.",
+          "recommended": false
+        }
+      ]
+    },
+    {
+      "id": "DEC-05",
+      "initiativeId": "INIT-04",
+      "raidIds": [
+        "RAID-04"
+      ],
+      "linkedActionIds": [
+        "CA-08"
+      ],
+      "title_en": "Sovereign Sandbox Clearance for GenAI Briefing Copilot",
+      "title_ar": "الموافقة على بيئة سحابية سيادية تجريبية لمساعد الصياغة الذكي",
+      "variance_en": "SDAIA data-classification & PDPL review caused a 6-week (2-month rounded) delay on INIT-04 before template ingestion.",
+      "variance_ar": "تأخرت مراجعة تصنيف البيانات وضوابط سدايا (PDPL) لمدة 6 أسابيع قبل ربط قوالب الخطابات في INIT-04.",
+      "authority_en": "Executive SteerCo & GRC / Data Governance Lead",
+      "authority_ar": "اللجنة التوجيهية وقائد الحوكمة وتصنيف البيانات",
+      "dueDate": "2027-01-08",
+      "delayImpactM": 1.6,
+      "delayImpactDesc_en": "Delays executive drafting productivity gains and keeps ADKAR Ability score at 52 due to lack of hands-on pilot exposure.",
+      "delayImpactDesc_ar": "يؤخر مكاسب إنتاجية الصياغة التنفيذية ويُبقي مؤشر القدرة ADKAR عند 52 بسبب غياب التجربة العملية.",
+      "escalationPath_en": "AI & Knowledge Lead → GRC Lead → Executive SteerCo",
+      "escalationPath_ar": "قائد الذكاء الاصطناعي ← قائد الحوكمة والامتثال ← اللجنة التوجيهية",
+      "status": "Pending Decision",
+      "recommendation_en": "Approve Option A: authorize a sovereign-cloud sandbox pilot strictly limited to public circulars and anonymized letter templates while full PDPL review finishes.",
+      "recommendation_ar": "اعتماد البديل (أ): إجازة بيئة تجريبية سيادية مقتصرة على التعاميم العامة والقوالب مجهولة الهوية بالتوازي مع استكمال مراجعة PDPL.",
+      "options": [
+        {
+          "id": "A",
+          "label_en": "Non-classified sovereign sandbox pilot while PDPL review runs",
+          "label_ar": "تجربة في سحابة سيادية للبيانات غير السرية بالتوازي مع مراجعة PDPL",
+          "costM": 0.2,
+          "timeImpact_en": "Starts 16-directorate learning loop 6 weeks earlier",
+          "timeImpact_ar": "يبدأ التجربة والتدريب في 16 منطقة أبكر بـ 6 أسابيع",
+          "tradeoff_en": "Excludes classified letters until full GRC tier approval.",
+          "tradeoff_ar": "يستثني المراسلات السرية لحين اكتمال الاعتماد النهائي للحوكمة.",
+          "recommended": true
+        },
+        {
+          "id": "B",
+          "label_en": "Pause entire copilot build pending full confidential-tier sign-off",
+          "label_ar": "تعليق بناء المساعد بالكامل لحين صدور الاعتماد الكامل للمصنف",
+          "costM": 0.0,
+          "timeImpact_en": "+3 months delay to L4 pilot readiness",
+          "timeImpact_ar": "تأخير +3 أشهر للجاهزية التجريبية L4",
+          "tradeoff_en": "Zero interim governance scope but loses Q1 adoption momentum.",
+          "tradeoff_ar": "يقلل نطاق المراجعة مؤقتاً لكنه يفقد زخم التبني في الربع الأول.",
+          "recommended": false
+        }
+      ]
+    }
+  ],
+  "correctiveActions": [
+    {
+      "id": "CA-01",
+      "initiativeId": "INIT-07",
+      "raidId": "RAID-01",
+      "decisionId": "DEC-01",
+      "milestone_en": "API Spec Frozen",
+      "milestone_ar": "تثبيت مواصفات الربط",
+      "dependencyIds": [
+        "INIT-05",
+        "INIT-02"
+      ],
+      "action_en": "Freeze ERP three-way match API contract and decouple invoice staging table",
+      "action_ar": "تثبيت مواصفات واجهة المطابقة الثلاثية في ERP وفصل جدول الفواتير المرحلي",
+      "owner_en": "IT & P2P Integration Lead",
+      "owner_ar": "قائد تكامل التقنية والمشتريات",
+      "dueDate": "2026-12-18",
+      "escalationLevel": "SteerCo",
+      "escalationTrigger_en": "Unresolved > 5 business days past due date",
+      "escalationTrigger_ar": "تجاوز تاريخ الاستحقاق بأكثر من 5 أيام عمل",
+      "status": "Overdue",
+      "progressPct": 45
+    },
+    {
+      "id": "CA-02",
+      "initiativeId": "INIT-07",
+      "raidId": "RAID-01",
+      "decisionId": "DEC-01",
+      "milestone_en": "UAT in 4 Regions",
+      "milestone_ar": "اختبار القبول في 4 مناطق",
+      "dependencyIds": [
+        "INIT-02"
+      ],
+      "action_en": "Run parallel UAT test scripts across Riyadh, Makkah, Eastern & Qassim finance desks",
+      "action_ar": "تنفيذ اختبارات القبول المتوازية في الرياض ومكة والشرقية والقصيم",
+      "owner_en": "P2P Operations Lead",
+      "owner_ar": "قائد عمليات الشراء والدفع",
+      "dueDate": "2027-01-10",
+      "escalationLevel": "VRO Director",
+      "escalationTrigger_en": "Defect rate > 5% during Wave-1 invoice matching test",
+      "escalationTrigger_ar": "تجاوز نسبة الأخطاء 5% أثناء اختبار الموجة الأولى",
+      "status": "At Risk",
+      "progressPct": 30
+    },
+    {
+      "id": "CA-03",
+      "initiativeId": "INIT-14",
+      "raidId": "RAID-02",
+      "decisionId": "DEC-02",
+      "milestone_en": "KPI Dictionary Locked",
+      "milestone_ar": "اعتماد قاموس المؤشرات",
+      "dependencyIds": [
+        "INIT-10",
+        "INIT-11",
+        "INIT-13"
+      ],
+      "action_en": "Publish standardized v2.0 KPI dictionary with formula lineage for all 16 directorates",
+      "action_ar": "نشر قاموس المؤشرات الموحد v2.0 مع نسب المعادلات لجميع المناطق الـ 16",
+      "owner_en": "VRO Reporting Lead",
+      "owner_ar": "قائد تقارير مكتب تحقيق الرؤية",
+      "dueDate": "2026-12-20",
+      "escalationLevel": "SteerCo",
+      "escalationTrigger_en": "Missing sign-off from > 3 regional leads past deadline",
+      "escalationTrigger_ar": "تأخر اعتماد أكثر من 3 قادة مناطق بعد الموعد المحدد",
+      "status": "Overdue",
+      "progressPct": 60
+    },
+    {
+      "id": "CA-04",
+      "initiativeId": "INIT-14",
+      "raidId": "RAID-02",
+      "decisionId": "DEC-02",
+      "milestone_en": "Live Feeds Connected",
+      "milestone_ar": "ربط البيانات الحية",
+      "dependencyIds": [
+        "INIT-10",
+        "INIT-13"
+      ],
+      "action_en": "Connect validated INIT-01, INIT-05 & INIT-09 API feeds to Phase-1 SteerCo cockpit",
+      "action_ar": "ربط قنوات بيانات INIT-01 و05 و09 الموثقة بالمرحلة الأولى من لوحة القيادة",
+      "owner_en": "Data Engineering Lead",
+      "owner_ar": "قائد هندسة البيانات",
+      "dueDate": "2027-01-03",
+      "escalationLevel": "VRO Director",
+      "escalationTrigger_en": "Automated refresh fails 2 consecutive weekly cycles",
+      "escalationTrigger_ar": "فشل التحديث الآلي لدورتين أسبوعيتين متتاليتين",
+      "status": "In Progress",
+      "progressPct": 75
+    },
+    {
+      "id": "CA-05",
+      "initiativeId": "INIT-02",
+      "raidId": "RAID-03",
+      "decisionId": "DEC-03",
+      "milestone_en": "Legacy Paper Sunset",
+      "milestone_ar": "إلغاء الأرشيف الورقي",
+      "dependencyIds": [
+        "INIT-01"
+      ],
+      "action_en": "Retire physical logbooks in final 3 regional directorates post executive circular",
+      "action_ar": "إيقاف السجلات الورقية في آخر 3 إدارات مناطقية بعد صدور التعميم التنفيذي",
+      "owner_en": "Enterprise Process Lead",
+      "owner_ar": "قائد هندسة الإجراءات",
+      "dueDate": "2027-01-12",
+      "escalationLevel": "Deputy Minister",
+      "escalationTrigger_en": "Any branch records > 5% paper routing after Jan 15",
+      "escalationTrigger_ar": "تسجيل أي فرع أكثر من 5% معاملات ورقية بعد 15 يناير",
+      "status": "At Risk",
+      "progressPct": 55
+    },
+    {
+      "id": "CA-06",
+      "initiativeId": "INIT-06",
+      "raidId": "RAID-05",
+      "decisionId": "DEC-04",
+      "milestone_en": "Tail-Spend < 8%",
+      "milestone_ar": "خفض المبعثر < 8%",
+      "dependencyIds": [
+        "INIT-05"
+      ],
+      "action_en": "Configure hard ERP PO block > SAR 25K with 48h emergency exception approval route",
+      "action_ar": "ضبط الحظر الآلي لأوامر الشراء فوق 25 ألف ريال مع مسار استثناء عاجل خلال 48 ساعة",
+      "owner_en": "Strategic Sourcing Manager",
+      "owner_ar": "مدير المشتريات الاستراتيجية",
+      "dueDate": "2027-01-08",
+      "escalationLevel": "CFO",
+      "escalationTrigger_en": "Non-catalog PO bypass exceeds SAR 250K in any month",
+      "escalationTrigger_ar": "تجاوز المشتريات خارج العقود 250 ألف ريال خلال أي شهر",
+      "status": "At Risk",
+      "progressPct": 40
+    },
+    {
+      "id": "CA-07",
+      "initiativeId": "INIT-15",
+      "raidId": "RAID-08",
+      "decisionId": "DEC-04",
+      "milestone_en": "L2 Business Case",
+      "milestone_ar": "دراسة الجدوى L2",
+      "dependencyIds": [
+        "INIT-06",
+        "INIT-13"
+      ],
+      "action_en": "Extract top 20 facility maintenance leases to unblock L2 charter package",
+      "action_ar": "حصر أكبر 20 عقد صيانة وتشغيل لفك تعليق حزمة الميثاق L2",
+      "owner_en": "Assets & Facilities Lead",
+      "owner_ar": "قائد الأصول والمرافق",
+      "dueDate": "2027-01-16",
+      "escalationLevel": "VRO Director",
+      "escalationTrigger_en": "Lease extract incomplete 7 days prior to L2 gate review",
+      "escalationTrigger_ar": "عدم اكتمال حصر العقود قبل مراجعة البوابة L2 بـ 7 أيام",
+      "status": "In Progress",
+      "progressPct": 65
+    },
+    {
+      "id": "CA-08",
+      "initiativeId": "INIT-04",
+      "raidId": "RAID-04",
+      "decisionId": "DEC-05",
+      "milestone_en": "PDPL Clearance",
+      "milestone_ar": "اعتماد سدايا PDPL",
+      "dependencyIds": [
+        "INIT-02"
+      ],
+      "action_en": "Isolate anonymized public-circular corpus inside sovereign cloud sandbox for V1 pilot",
+      "action_ar": "عزل قاعدة التعاميم العامة مجهولة الهوية داخل السحابة السيادية للتجربة الأولى",
+      "owner_en": "AI & GRC Leads",
+      "owner_ar": "قائدا الذكاء الاصطناعي والحوكمة",
+      "dueDate": "2027-01-14",
+      "escalationLevel": "SteerCo",
+      "escalationTrigger_en": "Data classification review pending > 6 weeks total",
+      "escalationTrigger_ar": "استمرار مراجعة تصنيف البيانات لأكثر من 6 أسابيع إجمالاً",
+      "status": "In Progress",
+      "progressPct": 50
+    },
+    {
+      "id": "CA-09",
+      "initiativeId": "INIT-11",
+      "raidId": "RAID-06",
+      "decisionId": null,
+      "milestone_en": "Blocking-Point Diagnostics",
+      "milestone_ar": "تشخيص نقاط التعثر",
+      "dependencyIds": [
+        "INIT-09"
+      ],
+      "action_en": "Complete Arabic ADKAR coaching playbooks & assign 4 remote change champions",
+      "action_ar": "استكمال أدلة تدريب ADKAR العربية وتعيين 4 أبطال تغيير في المناطق النائية",
+      "owner_en": "Change & Capability Lead",
+      "owner_ar": "قائد إدارة التغيير والقدرات",
+      "dueDate": "2026-12-19",
+      "escalationLevel": "VRO Director",
+      "escalationTrigger_en": "No escalation required — milestone evidence uploaded",
+      "escalationTrigger_ar": "لا يتطلب تصعيداً — تم رفع شواهد الإنجاز",
+      "status": "Closed",
+      "progressPct": 100
+    },
+    {
+      "id": "CA-10",
+      "initiativeId": "INIT-03",
+      "raidId": "RAID-07",
+      "decisionId": null,
+      "milestone_en": "L5 Finance Verification",
+      "milestone_ar": "التحقق المالي L5",
+      "dependencyIds": [
+        "INIT-01"
+      ],
+      "action_en": "Sign joint HR & Finance memo locking call-center FTE hour reallocation baseline",
+      "action_ar": "توقيع مذكرة الموارد البشرية والمالية لاعتماد إعادة توجيه ساعات مركز الاتصال",
+      "owner_en": "CX & Finance Leads",
+      "owner_ar": "قائدا تجربة المستفيد والمالية",
+      "dueDate": "2026-12-21",
+      "escalationLevel": "Finance Partner",
+      "escalationTrigger_en": "Closed — ready for Q4 L5 audit sign-off pack",
+      "escalationTrigger_ar": "مغلق — جاهز لحزمة اعتماد التدقيق المالي L5 للربع الرابع",
+      "status": "Closed",
+      "progressPct": 100
     }
   ]
 };

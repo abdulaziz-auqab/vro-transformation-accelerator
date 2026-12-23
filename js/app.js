@@ -13,14 +13,25 @@
     lang: 'en',
     theme: savedTheme,
     horizonMonths: 12,
+    viewMode: 'executive',
     tab: 'overview',
     presentIdx: 0,
     filters: { pillarId: 'ALL', stage: 'ALL', rag: 'ALL', search: '' },
     sim: { shockInitId: 'INIT-01', extraDelayMonths: 0, budgetVariancePct: 0, adkarShockPts: 0 },
+    decisionOverrides: {},
+    actionOverrides: {},
+    govStatusFilter: 'ALL',
     sort: { key: 'id', dir: 'asc' },
     raidType: 'ALL',
     raidCell: null
   };
+
+  function getSimState() {
+    return Object.assign({}, state.sim, {
+      decisionOverrides: state.decisionOverrides,
+      actionOverrides: state.actionOverrides
+    });
+  }
 
   var REGION_COORDS = {
     R01: [24.64, 46.72], R02: [21.42, 39.83], R03: [21.55, 39.17], R04: [26.44, 50.10],
@@ -157,7 +168,8 @@
     document.getElementById('syntheticBadge').textContent = t('syntheticBadge');
     document.getElementById('btnLangToggle').textContent = t('btnLang');
     document.getElementById('btnThemeToggle').textContent = state.theme === 'dark' ? t('themeLight') : t('themeDark');
-    document.getElementById('trustUpdated').textContent = state.lang === 'ar' ? 'آخر تحديث: 2026-12-13' : 'Last updated: 2026-12-13';
+    var asOf = (data.meta && data.meta.asOfDate) || '2026-12-23';
+    document.getElementById('trustUpdated').textContent = state.lang === 'ar' ? ('آخر تحديث: ' + asOf) : ('Last updated: ' + asOf);
     document.getElementById('trustSource').textContent = state.lang === 'ar' ? 'المصدر: بيانات محاكاة استرشادية (15 مبادرة · 16 منطقة)' : 'Source: Illustrative / Synthetic KSA Dataset (15 Initiatives · 16 Directorates)';
     document.getElementById('trustCadence').textContent = state.lang === 'ar' ? 'الدورية: أسبوعي للجنة التوجيهية · بوابات L0–L5' : 'Cadence: Weekly SteerCo · L0–L5 Governance';
     document.getElementById('btnExportCsv').textContent = state.lang === 'ar' ? 'تنزيل CSV' : 'Download CSV';
@@ -254,8 +266,172 @@
     document.querySelectorAll('.inspect-btn').forEach(function (btn) { btn.addEventListener('click', function () { openDrawer(btn.getAttribute('data-id')); }); });
   }
 
+  function statusLabel(st) {
+    if (st === 'Pending Decision') return t('decStatusPending');
+    if (st === 'Approved') return t('decStatusApproved');
+    if (st === 'Deferred') return t('decStatusDeferred');
+    if (st === 'Escalated') return t('statusEscalated');
+    if (st === 'Overdue') return t('statusOverdue');
+    if (st === 'At Risk') return t('statusAtRisk');
+    if (st === 'In Progress') return t('statusInProgress');
+    if (st === 'Closed') return t('statusClosed');
+    if (st === 'Mitigating') return t('statusMitigating');
+    if (st === 'Open') return t('statusOpen');
+    return st;
+  }
+
+  function statusBadgeCls(st) {
+    if (st === 'Approved' || st === 'Closed') return 'badge-green';
+    if (st === 'Overdue' || st === 'Escalated') return 'badge-red';
+    if (st === 'Deferred' || st === 'At Risk' || st === 'Pending Decision' || st === 'Mitigating') return 'badge-amber';
+    return 'badge-navy';
+  }
+
+  function decisionStatusOptionsHtml(current) {
+    var vals = [
+      ['Pending Decision', t('decStatusPending')],
+      ['Approved', t('decStatusApproved')],
+      ['Deferred', t('decStatusDeferred')],
+      ['Escalated', t('decStatusEscalated')]
+    ];
+    return vals.map(function (pair) {
+      return '<option value="' + pair[0] + '"' + (current === pair[0] ? ' selected' : '') + '>' + esc(pair[1]) + '</option>';
+    }).join('');
+  }
+
+  function applyViewMode() {
+    var isExec = state.viewMode === 'executive';
+    var execEl = document.getElementById('executiveCockpit');
+    var opsEl = document.getElementById('operationalWorkspace');
+    var bExec = document.getElementById('btnModeExec');
+    var bOps = document.getElementById('btnModeOps');
+    var hint = document.getElementById('viewModeHint');
+    if (execEl) execEl.hidden = !isExec;
+    if (opsEl) opsEl.hidden = isExec;
+    if (bExec) { bExec.classList.toggle('active', isExec); bExec.setAttribute('aria-pressed', isExec ? 'true' : 'false'); }
+    if (bOps) { bOps.classList.toggle('active', !isExec); bOps.setAttribute('aria-pressed', !isExec ? 'true' : 'false'); }
+    if (hint) hint.textContent = isExec ? t('modeHintExec') : t('modeHintOps');
+  }
+
+  function openOperationalTab(tabName) {
+    state.viewMode = 'operational';
+    state.tab = tabName;
+    applyViewMode();
+    document.querySelectorAll('.tab-btn').forEach(function (b) {
+      var act = b.getAttribute('data-tab') === tabName;
+      b.classList.toggle('active', act);
+      b.setAttribute('aria-selected', act ? 'true' : 'false');
+    });
+    document.querySelectorAll('.tab-panel').forEach(function (p) {
+      var act = p.id === 'tab-' + tabName;
+      p.classList.toggle('active', act);
+      if (act && root.VROMotion) root.VROMotion.animateTabSwitch(p);
+    });
+    var opsEl = document.getElementById('operationalWorkspace');
+    if (opsEl && opsEl.scrollIntoView) opsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderExecutiveCockpit(model) {
+    var strip = document.getElementById('execStatusStrip');
+    var grid = document.getElementById('execDecisionsGrid');
+    var badge = document.getElementById('execDecisionsBadge');
+    if (!strip || !grid) return;
+    var k = model.kpis;
+    var sarUnit = t('unitSar');
+    var isAr = state.lang === 'ar';
+
+    strip.innerHTML =
+      '<article class="exec-stat-card">' +
+        '<div class="exec-stat-head"><span>' + esc(t('execStatusTitle')) + '</span><span class="badge badge-green num">' + k.runRateCoveragePct + '% L4</span></div>' +
+        '<div class="exec-stat-value emerald num">' + esc(sarUnit) + ' ' + k.l5TotalM.toFixed(1) + 'M <span style="font-size:var(--p-fs-sm);color:var(--s-muted);font-weight:600;">/ ' + k.targetTotalM.toFixed(1) + 'M</span></div>' +
+        '<div class="exec-stat-meta"><span>' + esc(t('execHealthSub')) + ' (' + k.realizationRatePct + '% L5)</span><span class="badge badge-green">' + (k.ragCounts.Green || 0) + ' ' + esc(t('ragGreen')) + '</span><span class="badge badge-amber">' + (k.ragCounts.Amber || 0) + ' ' + esc(t('ragAmber')) + '</span><span class="badge badge-red">' + (k.ragCounts.Red || 0) + ' ' + esc(t('ragRed')) + '</span></div>' +
+      '</article>' +
+      '<article class="exec-stat-card stat-danger">' +
+        '<div class="exec-stat-head"><span>' + esc(t('execVariancesTitle')) + '</span><span class="badge badge-red num">' + (k.ragCounts.Red || 0) + ' ' + esc(t('execRedBlockers')) + '</span></div>' +
+        '<div class="exec-stat-value crimson num">' + esc(sarUnit) + ' ' + k.totalDecisionDelayCostM.toFixed(1) + 'M</div>' +
+        '<div class="exec-stat-meta"><span>' + esc(t('execDelayExposure')) + '</span><span class="chain-pill num">VaR: ' + k.simValueAtRiskM.toFixed(1) + 'M</span></div>' +
+      '</article>' +
+      '<article class="exec-stat-card stat-brand">' +
+        '<div class="exec-stat-head"><span>' + esc(t('execClosureTitle')) + '</span><span class="badge badge-navy num">' + k.pendingDecisionsCount + ' / ' + k.totalDecisionsCount + '</span></div>' +
+        '<div class="exec-stat-value num">' + k.actionClosureRatePct + '% <span style="font-size:var(--p-fs-sm);color:var(--s-muted);font-weight:600;">' + esc(t('execActionClosure')) + '</span></div>' +
+        '<div class="exec-stat-meta"><span class="badge badge-amber num">' + k.pendingDecisionsCount + ' ' + esc(t('execPendingDecs')) + '</span><span class="badge badge-red num">' + k.overdueActionsCount + ' ' + esc(t('execOverdueActions')) + '</span></div>' +
+      '</article>';
+
+    if (badge) {
+      badge.textContent = k.pendingDecisionsCount + ' ' + t('execPendingDecs') + ' · ' + sarUnit + ' ' + k.totalDecisionDelayCostM.toFixed(1) + 'M';
+      badge.className = 'badge num ' + (k.pendingDecisionsCount > 0 ? 'badge-red' : 'badge-green');
+    }
+
+    var decs = model.allDecisions || [];
+    grid.innerHTML = decs.map(function (d) {
+      var stCls = d.effectiveStatus === 'Approved' ? ' status-approved' : (d.effectiveStatus === 'Deferred' ? ' status-deferred' : '');
+      var optsHtml = (d.options || []).map(function (opt) {
+        var isSel = opt.id === d.selectedOptionId;
+        var cls = 'decision-option' + (opt.recommended ? ' recommended' : '') + (isSel ? ' selected' : '');
+        return '<button type="button" class="' + cls + '" data-dec-id="' + d.id + '" data-opt-id="' + opt.id + '" aria-pressed="' + (isSel ? 'true' : 'false') + '">' +
+          '<div class="decision-opt-top"><span>' + (isSel ? '● ' : '○ ') + esc(opt.id + ' · ' + field(opt, 'label')) + '</span>' + (opt.recommended ? '<span class="badge badge-green">' + esc(t('decRecommendedBadge')) + '</span>' : '') + '</div>' +
+          '<div class="decision-opt-meta"><span class="num"><strong>' + esc(t('decCost')) + ':</strong> ' + esc(sarUnit) + ' ' + opt.costM.toFixed(2) + 'M</span><span><strong>' + esc(t('decTimeImpact')) + ':</strong> ' + esc(field(opt, 'timeImpact')) + '</span></div>' +
+          '<div style="font-size:var(--p-fs-xs);color:var(--s-muted);">' + esc(field(opt, 'tradeoff')) + '</div>' +
+        '</button>';
+      }).join('');
+      return '<article class="decision-card' + stCls + '">' +
+        '<div class="decision-card-head">' +
+          '<div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><span class="badge badge-navy num">' + d.id + '</span><span class="badge badge-slate num">' + d.initiativeId + '</span>' + ragBadge(d.initRag) + '<span class="badge num ' + statusBadgeCls(d.effectiveStatus) + '">' + esc(statusLabel(d.effectiveStatus)) + '</span></div><h3 class="decision-title">' + esc(field(d, 'title')) + '</h3></div>' +
+        '</div>' +
+        '<p class="decision-variance"><strong>' + esc(t('decVariance')) + ':</strong> ' + esc(field(d, 'variance')) + '</p>' +
+        '<div class="decision-meta-grid">' +
+          '<div class="decision-meta-item"><span>' + esc(t('decAuthority')) + '</span><strong>' + esc(field(d, 'authority')) + '</strong></div>' +
+          '<div class="decision-meta-item"><span>' + esc(t('decDueDate')) + '</span><strong class="num">' + esc(d.dueDate) + '</strong></div>' +
+          '<div class="decision-meta-item" style="grid-column:1 / -1;"><span>' + esc(t('decEscalation')) + '</span><strong>' + esc(field(d, 'escalationPath')) + '</strong></div>' +
+        '</div>' +
+        '<div class="delay-impact-box"><strong>' + esc(t('decDelayImpact')) + ': <span class="num">' + esc(sarUnit) + ' ' + d.simDelayImpactM.toFixed(1) + 'M</span></strong> — ' + esc(field(d, 'delayImpactDesc')) + '</div>' +
+        '<div class="decision-rec-box"><strong>' + esc(t('decRecommendation')) + ':</strong> ' + esc(field(d, 'recommendation')) + '</div>' +
+        '<div><div style="font-size:var(--p-fs-xs);font-weight:700;color:var(--s-muted);margin-bottom:6px;">' + esc(t('decOptions')) + '</div><div class="decision-options">' + optsHtml + '</div></div>' +
+        '<div class="decision-card-foot">' +
+          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><label style="font-size:var(--p-fs-xs);font-weight:700;color:var(--s-muted);" for="decSel-' + d.id + '">' + esc(t('decStatusLabel')) + '</label><select class="status-select dec-status-select" id="decSel-' + d.id + '" data-dec-id="' + d.id + '">' + decisionStatusOptionsHtml(d.effectiveStatus) + '</select></div>' +
+          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span class="chain-pill num">' + esc(t('decLinkedActions')) + ': ' + d.linkedActionsClosed + '/' + d.linkedActionsTotal + '</span><button type="button" class="btn btn-ghost btn-sm inspect-init-btn" data-id="' + d.initiativeId + '">' + esc(t('decInspectInit')) + '</button></div>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+
+    Charts.renderWaterfall(document.getElementById('execWaterfallChart'), model, state.lang);
+    Charts.renderRiskMatrix(document.getElementById('execRiskMatrixChart'), model, state.lang, openDrawer);
+    if (badge && isAr) {
+      badge.textContent = k.pendingDecisionsCount + ' ' + t('execPendingDecs') + ' · ' + k.totalDecisionDelayCostM.toFixed(1) + ' ' + sarUnit;
+    }
+  }
+
+  function renderGovernanceTab(model) {
+    var decContainer = document.getElementById('decisionRegisterTable');
+    var matContainer = document.getElementById('governanceMatrixTable');
+    var sumBadge = document.getElementById('govDecSummaryBadge');
+    if (!decContainer || !matContainer) return;
+    var k = model.kpis, sarUnit = t('unitSar');
+    if (sumBadge) sumBadge.textContent = k.approvedDecisionsCount + '/' + k.totalDecisionsCount + ' ' + t('decStatusApproved') + ' · ' + k.closedActionsCount + '/' + k.totalActionsCount + ' ' + t('statusClosed');
+
+    decContainer.innerHTML =
+      '<table><thead><tr><th>' + esc(t('colId')) + '</th><th>' + esc(t('execDecisionsTitle')) + '</th><th>' + esc(t('colRaidInit')) + '</th><th>' + esc(t('decSelectedOption')) + '</th><th>' + esc(t('decAuthority')) + '</th><th>' + esc(t('colDueDate')) + '</th><th>' + esc(t('decDelayImpact')) + '</th><th>' + esc(t('decLinkedActions')) + '</th><th>' + esc(t('colStatus')) + '</th></tr></thead><tbody>' +
+      (model.decisions.length ? model.decisions.map(function (d) {
+        var opt = (d.options || []).find(function (o) { return o.id === d.selectedOptionId; }) || (d.options || [])[0];
+        return '<tr><td class="num"><strong>' + d.id + '</strong></td><td><strong>' + esc(field(d, 'title')) + '</strong><br><span style="font-size:var(--p-fs-xs);color:var(--s-muted);">' + esc(d.raidIds.join(', ')) + '</span></td><td><button type="button" class="btn btn-ghost btn-sm inspect-init-btn" data-id="' + d.initiativeId + '">' + d.initiativeId + '</button></td><td><span class="chain-pill">' + esc(opt ? (opt.id + ': ' + (field(opt, 'label').length > 34 ? field(opt, 'label').slice(0, 32) + '…' : field(opt, 'label'))) : '-') + '</span></td><td style="font-size:var(--p-fs-xs);">' + esc(field(d, 'authority')) + '</td><td class="num">' + esc(d.dueDate) + '</td><td class="num" style="color:var(--s-danger);font-weight:700;">' + esc(sarUnit) + ' ' + d.simDelayImpactM.toFixed(1) + 'M</td><td class="num">' + d.linkedActionsClosed + '/' + d.linkedActionsTotal + '</td><td><select class="status-select dec-status-select" data-dec-id="' + d.id + '">' + decisionStatusOptionsHtml(d.effectiveStatus) + '</select></td></tr>';
+      }).join('') : '<tr><td colspan="9" class="empty-state-cell">' + esc(t('emptyState')) + '</td></tr>') +
+      '</tbody></table>';
+
+    var actions = model.correctiveActions.filter(function (ca) {
+      return state.govStatusFilter === 'ALL' || ca.effectiveStatus === state.govStatusFilter;
+    });
+    matContainer.innerHTML =
+      '<table><thead><tr><th>' + esc(t('colId')) + '</th><th>' + esc(t('colMilestone')) + '</th><th>' + esc(t('colRaidInit')) + ' / RAID</th><th>' + esc(t('colDeps')) + '</th><th>' + esc(t('colAction')) + '</th><th>' + esc(t('colOwner')) + '</th><th>' + esc(t('colDueDate')) + '</th><th>' + esc(t('colEscTrigger')) + '</th><th>' + esc(t('colProgress')) + '</th><th>' + esc(t('colStatus')) + '</th></tr></thead><tbody>' +
+      (actions.length ? actions.map(function (ca) {
+        var btnLbl = ca.effectiveStatus === 'Closed' ? t('btnReopen') : t('btnMarkClosed');
+        var depTxt = (ca.dependencyIds && ca.dependencyIds.length) ? ca.dependencyIds.join(', ') : '—';
+        return '<tr><td class="num"><strong>' + ca.id + '</strong></td><td><strong>' + esc(field(ca, 'milestone')) + '</strong></td><td><div style="display:flex;gap:4px;flex-wrap:wrap;"><span class="chain-pill num">' + ca.initiativeId + '</span><span class="chain-pill num">' + ca.raidId + '</span>' + (ca.decisionId ? '<span class="badge badge-navy num">' + ca.decisionId + '</span>' : '') + '</div></td><td class="num" style="font-size:var(--p-fs-xs);color:var(--s-muted);">' + esc(depTxt) + '</td><td style="font-size:var(--p-fs-xs);max-width:220px;">' + esc(field(ca, 'action')) + '</td><td style="font-size:var(--p-fs-xs);">' + esc(field(ca, 'owner')) + '</td><td class="num" style="font-size:var(--p-fs-xs);">' + esc(ca.dueDate) + '</td><td style="font-size:var(--p-fs-xs);max-width:200px;"><span class="badge ' + (ca.escalationLevel === 'SteerCo' ? 'badge-red' : 'badge-navy') + '">' + esc(ca.escalationLevel) + '</span><div style="color:var(--s-muted);margin-top:3px;">' + esc(field(ca, 'escalationTrigger')) + '</div></td><td><div class="meter-track" style="width:60px;"><div class="meter-fill" style="width:' + ca.effectiveProgressPct + '%;"></div></div><span class="num" style="font-size:var(--p-fs-xs);">' + ca.effectiveProgressPct + '%</span></td><td><div style="display:grid;gap:5px;"><span class="badge ' + statusBadgeCls(ca.effectiveStatus) + '">' + esc(statusLabel(ca.effectiveStatus)) + '</span><button type="button" class="btn btn-ghost btn-sm action-toggle-btn" data-act-id="' + ca.id + '" data-cur-status="' + ca.effectiveStatus + '" style="min-height:28px;font-size:var(--p-fs-xs);padding:0 9px;">' + esc(btnLbl) + '</button></div></td></tr>';
+      }).join('') : '<tr><td colspan="10" class="empty-state-cell">' + esc(t('emptyState')) + '</td></tr>') +
+      '</tbody></table>';
+  }
+
   function renderSimulatorTab(model) {
-    var baseModel = Engine.computePortfolio(data, state.filters, {}), bk = baseModel.kpis, sk = model.kpis;
+    var baseModel = Engine.computePortfolio(data, state.filters, { decisionOverrides: state.decisionOverrides, actionOverrides: state.actionOverrides }), bk = baseModel.kpis, sk = model.kpis;
     document.getElementById('simDelayVal').textContent = '+' + state.sim.extraDelayMonths + ' ' + t('monthsShort');
     document.getElementById('simBudgetVal').textContent = (state.sim.budgetVariancePct >= 0 ? '+' : '') + state.sim.budgetVariancePct + '%';
     document.getElementById('simAdkarVal').textContent = state.sim.adkarShockPts + ' ' + t('unitPts');
@@ -288,11 +464,12 @@
       ? raidList.map(function (r) {
           var sevCls = r.severity >= 15 ? 'badge-red' : (r.severity >= 8 ? 'badge-amber' : 'badge-green');
           var escTxt = r.escalation === 'SteerCo' ? t('escSteerCo') : r.escalation;
-          return '<tr><td class="num"><strong>' + r.id + '</strong></td><td><span class="badge badge-slate">' + esc(raidTypeLabel(r.type)) + '</span></td><td><strong>' + esc(field(r, 'title')) + '</strong><br><span style="font-size:var(--p-fs-xs);color:var(--s-muted);">' + esc(field(r, 'mitigation')) + '</span></td><td class="num">' + r.initiativeId + '</td><td><span class="badge num ' + sevCls + '">' + r.likelihood + '×' + r.impact + '=' + r.severity + '</span></td><td><span class="badge ' + (r.escalation === 'SteerCo' ? 'badge-red' : 'badge-navy') + '">' + esc(escTxt) + '</span></td></tr>';
+          var linkPills = (r.decisionId ? '<span class="badge badge-navy num">' + esc(r.decisionId) + '</span> ' : '') + (r.actionId ? '<span class="chain-pill num">' + esc(r.actionId) + '</span>' : '');
+          return '<tr><td class="num"><strong>' + r.id + '</strong></td><td><span class="badge badge-slate">' + esc(raidTypeLabel(r.type)) + '</span></td><td><strong>' + esc(field(r, 'title')) + '</strong><br><span style="font-size:var(--p-fs-xs);color:var(--s-muted);">' + esc(field(r, 'mitigation')) + '</span><div style="margin-top:4px;font-size:var(--p-fs-xs);color:var(--s-muted);"><strong>' + esc(t('colMilestone')) + ':</strong> ' + esc(field(r, 'linkedMilestone')) + ' · <strong>' + esc(t('colOwner')) + ':</strong> ' + esc(field(r, 'owner')) + '</div><div style="margin-top:2px;font-size:var(--p-fs-xs);color:var(--s-danger);">' + esc(field(r, 'escalationTrigger')) + '</div></td><td class="num">' + r.initiativeId + '</td><td class="num" style="font-size:var(--p-fs-xs);">' + esc(r.dueDate || '—') + '<br><span class="badge ' + statusBadgeCls(r.status || 'Open') + '" style="margin-top:3px;">' + esc(statusLabel(r.status || 'Open')) + '</span></td><td>' + (linkPills || '—') + '</td><td><span class="badge num ' + sevCls + '">' + r.likelihood + '×' + r.impact + '=' + r.severity + '</span></td><td><span class="badge ' + (r.escalation === 'SteerCo' ? 'badge-red' : 'badge-navy') + '">' + esc(escTxt) + '</span></td></tr>';
         }).join('')
-      : '<tr><td colspan="6" class="empty-state-cell">' + esc(t('emptyRaidState')) + '</td></tr>';
+      : '<tr><td colspan="8" class="empty-state-cell">' + esc(t('emptyRaidState')) + '</td></tr>';
     document.getElementById('raidTableContainer').innerHTML =
-      '<table><thead><tr><th>' + esc(t('colId')) + '</th><th>' + esc(t('colRaidType')) + '</th><th>' + esc(t('colRaidTitle')) + '</th><th>' + esc(t('colRaidInit')) + '</th><th>' + esc(t('colRaidLi')) + '</th><th>' + esc(t('colRaidEsc')) + '</th></tr></thead><tbody>' +
+      '<table><thead><tr><th>' + esc(t('colId')) + '</th><th>' + esc(t('colRaidType')) + '</th><th>' + esc(t('colRaidTitle')) + '</th><th>' + esc(t('colRaidInit')) + '</th><th>' + esc(t('colRaidDue')) + '</th><th>' + esc(t('colRaidLink')) + '</th><th>' + esc(t('colRaidLi')) + '</th><th>' + esc(t('colRaidEsc')) + '</th></tr></thead><tbody>' +
       raidBody + '</tbody></table>';
 
     var adkarNames = t('adkarNames');
@@ -327,21 +504,42 @@
   }
 
   function openDrawer(initId) {
-    var model = Engine.computePortfolio(data, {}, state.sim), it = model.allInitiatives.find(function (x) { return x.id === initId; });
+    var model = Engine.computePortfolio(data, {}, getSimState()), it = model.allInitiatives.find(function (x) { return x.id === initId; });
     if (!it) return;
     var downstream = model.dependents[it.id] || [], adkarNames = t('adkarNames'), stages = ['L0', 'L1', 'L2', 'L3', 'L4', 'L5'], currIdx = stages.indexOf(it.stage);
+    var linkedRaids = (model.raid || []).filter(function (r) { return r.initiativeId === it.id; });
+    var linkedActions = (model.allCorrectiveActions || []).filter(function (ca) { return ca.initiativeId === it.id; });
+    var linkedDecs = (model.allDecisions || []).filter(function (d) { return d.initiativeId === it.id; });
+    var milestones = (state.lang === 'ar' ? it.milestones_ar : it.milestones_en) || [];
+    var sarUnit = t('unitSar');
+
     var html = '<div class="drawer-head"><div><div class="badge badge-navy" style="margin-bottom:6px;">' + it.id + ' · ' + it.pillarId + ' · ' + it.stage + '</div><h3 style="margin:0;color:var(--s-ink);font-size:var(--p-fs-lg);">' + esc(field(it, 'title')) + '</h3><div style="font-size:var(--p-fs-xs);color:var(--s-muted);margin-top:3px;">' + esc(field(it, 'owner')) + '</div></div><button type="button" class="btn btn-ghost btn-sm" id="closeDrawerBtn">' + esc(t('drawerClose')) + '</button></div>';
     html += '<div class="drawer-section"><h4>' + esc(t('drawerGateChecklist')) + '</h4><div style="display:flex;gap:6px;flex-wrap:wrap;">' + stages.map(function (st, idx) { return '<span class="badge ' + (idx <= currIdx ? 'badge-green' : 'badge-slate') + '">' + st + (idx <= currIdx ? ' ✓' : '') + '</span>'; }).join('') + '</div></div>';
+    if (milestones.length) {
+      html += '<div class="drawer-section"><h4>' + esc(t('drawerMilestones')) + '</h4><div style="display:flex;gap:6px;flex-wrap:wrap;">' + milestones.map(function (m) { return '<span class="chain-pill">' + esc(m) + '</span>'; }).join('') + '</div></div>';
+    }
     html += '<div class="drawer-section"><h4>' + esc(t('drawerAdkar')) + '</h4><div class="adkar-bars">' + Engine.ADKAR_KEYS.map(function (k) { var val = it.adkar[k], col = val >= 75 ? '#0D6E5B' : (val >= 58 ? '#B45309' : '#B91C1C'); return '<div class="adkar-bar-row"><span>' + esc(adkarNames[k]) + '</span><div class="bar-track"><div class="bar-fill" style="width:' + val + '%;background:' + col + ';"></div></div><strong class="num">' + val + '</strong></div>'; }).join('') + '</div></div>';
     html += '<div class="drawer-section"><h4>' + esc(t('drawerDeps')) + '</h4><p style="margin:0;color:var(--s-muted);">' + (it.dependencies.length ? esc(it.dependencies.join(', ')) : esc(t('drawerNoDeps'))) + '</p></div>';
     html += '<div class="drawer-section"><h4>' + esc(t('drawerDownstream')) + '</h4><p style="margin:0;color:var(--s-muted);">' + (downstream.length ? esc(downstream.join(', ')) : esc(t('drawerNoDownstream'))) + '</p></div>';
     html += '<div class="drawer-section"><h4>' + esc(t('drawerBlocker')) + '</h4><p style="margin:0;padding:10px;background:var(--s-warning-bg);border-radius:6px;color:var(--s-ink);">' + esc(field(it, 'blocker')) + '</p></div>';
-    html += '<div class="drawer-section"><h4>' + esc(t('drawerSteerCoAsk')) + '</h4><p style="margin:0;padding:10px;background:var(--s-surface-accent);border-radius:6px;color:var(--s-brand);font-weight:600;">' + esc(field(it, 'steerCoAsk')) + '</p></div>';
+    if (linkedDecs.length) {
+      html += '<div class="drawer-section"><h4>' + esc(t('drawerDecisionPack')) + '</h4>' + linkedDecs.map(function (d) {
+        return '<div class="drawer-item-card" style="border-inline-start:3px solid var(--s-danger);"><div class="drawer-item-meta"><span class="badge badge-navy num">' + d.id + '</span><span class="badge ' + statusBadgeCls(d.effectiveStatus) + '">' + esc(statusLabel(d.effectiveStatus)) + '</span><strong class="num" style="color:var(--s-danger);">' + esc(sarUnit) + ' ' + d.simDelayImpactM.toFixed(1) + 'M</strong></div><strong>' + esc(field(d, 'title')) + '</strong><div style="color:var(--s-accent);"><strong>' + esc(t('decRecommendation')) + ':</strong> ' + esc(field(d, 'recommendation')) + '</div><div class="drawer-item-meta"><span><strong>' + esc(t('decAuthority')) + ':</strong> ' + esc(field(d, 'authority')) + '</span><span class="num"><strong>' + esc(t('decDueDate')) + ':</strong> ' + esc(d.dueDate) + '</span></div></div>';
+      }).join('') + '</div>';
+    } else {
+      html += '<div class="drawer-section"><h4>' + esc(t('drawerSteerCoAsk')) + '</h4><p style="margin:0;padding:10px;background:var(--s-surface-accent);border-radius:6px;color:var(--s-brand);font-weight:600;">' + esc(field(it, 'steerCoAsk')) + '</p></div>';
+    }
+    html += '<div class="drawer-section"><h4>' + esc(t('drawerLinkedRaid')) + '</h4>' + (linkedRaids.length ? linkedRaids.map(function (r) {
+      return '<div class="drawer-item-card"><div class="drawer-item-meta"><span class="badge badge-slate">' + esc(r.id + ' · ' + raidTypeLabel(r.type)) + '</span><span class="badge num ' + (r.severity >= 15 ? 'badge-red' : 'badge-amber') + '">' + r.likelihood + '×' + r.impact + '=' + r.severity + '</span><span class="num">' + esc(r.dueDate || '') + '</span></div><strong>' + esc(field(r, 'title')) + '</strong><div style="color:var(--s-muted);">' + esc(field(r, 'escalationTrigger')) + '</div></div>';
+    }).join('') : '<p style="margin:0;color:var(--s-muted);font-size:var(--p-fs-xs);">' + esc(t('drawerNoRaid')) + '</p>') + '</div>';
+    html += '<div class="drawer-section"><h4>' + esc(t('drawerCorrectiveActions')) + '</h4>' + (linkedActions.length ? linkedActions.map(function (ca) {
+      return '<div class="drawer-item-card"><div class="drawer-item-meta"><span class="chain-pill num">' + ca.id + '</span><span class="badge ' + statusBadgeCls(ca.effectiveStatus) + '">' + esc(statusLabel(ca.effectiveStatus)) + '</span><span class="num">' + esc(ca.dueDate) + '</span></div><strong>' + esc(field(ca, 'action')) + '</strong><div class="drawer-item-meta"><span>' + esc(field(ca, 'owner')) + '</span><span>' + esc(ca.escalationLevel) + '</span></div></div>';
+    }).join('') : '<p style="margin:0;color:var(--s-muted);font-size:var(--p-fs-xs);">' + esc(t('drawerNoActions')) + '</p>') + '</div>';
     showDrawerHtml(html);
   }
 
   function openRegionDrawer(regionId) {
-    var model = Engine.computePortfolio(data, {}, state.sim);
+    var model = Engine.computePortfolio(data, {}, getSimState());
     var reg = (model.regions || []).find(function (r) { return r.id === regionId; });
     if (!reg) return;
     var adkarNames = t('adkarNames');
@@ -368,17 +566,19 @@
   }
 
   function openFlashReport() {
-    var model = Engine.computePortfolio(data, state.filters, state.sim), k = model.kpis, sarUnit = t('unitSar');
-    var topDecisions = model.raid.filter(function (r) { return r.escalation === 'SteerCo'; }).slice(0, 3);
+    var model = Engine.computePortfolio(data, state.filters, getSimState()), k = model.kpis, sarUnit = t('unitSar');
+    var topDecisions = (model.allDecisions || []).slice(0, 3);
     var html = '<div class="modal-actions no-print"><strong style="color:var(--s-ink);font-size:var(--p-fs-md);">' + esc(t('flashTitle')) + '</strong><div style="display:flex;gap:8px;"><button type="button" class="btn btn-primary btn-sm" id="printFlashBtn">' + esc(t('flashPrint')) + '</button><button type="button" class="btn btn-ghost btn-sm" id="closeFlashBtn">' + esc(t('flashClose')) + '</button></div></div>';
     html += '<p style="margin:0 0 12px;padding:10px 12px;background:var(--s-surface-alt);border-inline-start:4px solid var(--s-accent);font-weight:600;">' + esc(field(model, 'headline')) + '</p>';
     html += '<div class="flash-grid">' +
       '<div class="flash-box"><div class="kpi-label">' + esc(t('kpiTarget')) + '</div><div class="kpi-num num" style="font-size:var(--p-fs-lg);">' + esc(sarUnit) + ' ' + k.targetTotalM.toFixed(1) + 'M</div></div>' +
       '<div class="flash-box"><div class="kpi-label">' + esc(t('kpiRunRate')) + '</div><div class="kpi-num num" style="font-size:var(--p-fs-lg);">' + esc(sarUnit) + ' ' + k.l4TotalM.toFixed(1) + 'M</div></div>' +
       '<div class="flash-box"><div class="kpi-label">' + esc(t('kpiAudited')) + '</div><div class="kpi-num num emerald" style="font-size:var(--p-fs-lg);">' + esc(sarUnit) + ' ' + k.l5TotalM.toFixed(1) + 'M</div></div>' +
-      '<div class="flash-box"><div class="kpi-label">' + esc(t('kpiRisk')) + '</div><div class="kpi-num num crimson" style="font-size:var(--p-fs-lg);">' + esc(sarUnit) + ' ' + k.simValueAtRiskM.toFixed(1) + 'M</div></div></div>';
-    html += '<h3 style="margin:0 0 8px;font-size:var(--p-fs-sm);color:var(--s-ink);">' + esc(t('flashTopDecisions')) + '</h3><ol style="margin:0;padding-inline-start:20px;display:grid;gap:6px;">' +
-      topDecisions.map(function (d) { return '<li><strong>[' + d.initiativeId + '] ' + esc(field(d, 'title')) + '</strong> — ' + esc(field(d, 'mitigation')) + '</li>'; }).join('') + '</ol>';
+      '<div class="flash-box"><div class="kpi-label">' + esc(t('decDelayImpact')) + '</div><div class="kpi-num num crimson" style="font-size:var(--p-fs-lg);">' + esc(sarUnit) + ' ' + k.totalDecisionDelayCostM.toFixed(1) + 'M</div></div></div>';
+    html += '<h3 style="margin:0 0 8px;font-size:var(--p-fs-sm);color:var(--s-ink);">' + esc(t('flashDecisionsHeader')) + '</h3><ol style="margin:0;padding-inline-start:20px;display:grid;gap:8px;font-size:var(--p-fs-sm);">' +
+      topDecisions.map(function (d) {
+        return '<li><strong>[' + d.id + ' · ' + d.initiativeId + '] ' + esc(field(d, 'title')) + '</strong><br><span style="color:var(--s-accent);">' + esc(field(d, 'recommendation')) + '</span><br><span style="font-size:var(--p-fs-xs);color:var(--s-muted);">' + esc(t('decAuthority')) + ': ' + esc(field(d, 'authority')) + ' · ' + esc(t('decDueDate')) + ': ' + esc(d.dueDate) + ' · ' + esc(t('decDelayImpact')) + ': ' + esc(sarUnit) + ' ' + d.simDelayImpactM.toFixed(1) + 'M</span></li>';
+      }).join('') + '</ol>';
     document.getElementById('flashModalContent').innerHTML = html;
     var fm = document.getElementById('flashModal');
     fm.classList.add('open');
@@ -389,7 +589,7 @@
 
   /* Live 6-Slide Interactive Presentation Mode */
   function renderPresentSlide() {
-    var model = Engine.computePortfolio(data, state.filters, state.sim), k = model.kpis;
+    var model = Engine.computePortfolio(data, state.filters, getSimState()), k = model.kpis;
     var isAr = state.lang === 'ar', sarUnit = t('unitSar');
     var stage = document.getElementById('presentStage');
     var sortedRegs = (model.regions || []).slice().sort(function (a, b) { return a.avgScore - b.avgScore; });
@@ -458,9 +658,11 @@
           ? ('إجراءات اللجنة التوجيهية لتحويل ' + backlogM + ' مليون ريال بانتظار التدقيق إلى وفورات محققة.')
           : ('SteerCo action items to convert SAR ' + backlogM + 'M backlog into audited savings.'),
         render: function (el) {
-          var dec = model.raid.filter(function (r) { return r.escalation === 'SteerCo'; }).slice(0, 4);
-          el.innerHTML = '<table><thead><tr><th>' + esc(t('colId')) + '</th><th>' + esc(t('presColEscDecision')) + '</th><th>' + esc(t('colRaidInit')) + '</th><th>' + esc(t('presColMitigation')) + '</th><th>' + esc(t('presColSeverity')) + '</th></tr></thead><tbody>' +
-            dec.map(function (r) { return '<tr><td class="num"><strong>' + r.id + '</strong></td><td><strong>' + esc(field(r, 'title')) + '</strong></td><td class="num">' + r.initiativeId + '</td><td>' + esc(field(r, 'mitigation')) + '</td><td><span class="badge badge-red">' + r.severity + '</span></td></tr>'; }).join('') +
+          var decs = (model.allDecisions || []).slice(0, 5);
+          el.innerHTML = '<table><thead><tr><th>' + esc(t('colId')) + '</th><th>' + esc(t('presColEscDecision')) + '</th><th>' + esc(t('decRecommendation')) + '</th><th>' + esc(t('decAuthority')) + '</th><th>' + esc(t('decDueDate')) + '</th><th>' + esc(t('decDelayImpact')) + '</th></tr></thead><tbody>' +
+            decs.map(function (d) {
+              return '<tr><td class="num"><strong>' + d.id + '</strong><br><span style="font-size:var(--p-fs-xs);color:var(--s-muted);">' + d.initiativeId + '</span></td><td><strong>' + esc(field(d, 'title')) + '</strong></td><td style="font-size:var(--p-fs-xs);">' + esc(field(d, 'recommendation')) + '</td><td style="font-size:var(--p-fs-xs);">' + esc(field(d, 'authority')) + '</td><td class="num">' + esc(d.dueDate) + '</td><td><span class="badge badge-red num">' + esc(sarUnit) + ' ' + d.simDelayImpactM.toFixed(1) + 'M</span></td></tr>';
+            }).join('') +
             '</tbody></table>';
         }
       }
@@ -481,7 +683,7 @@
   }
 
   function renderAll(opts) {
-    var model = Engine.computePortfolio(data, state.filters, state.sim);
+    var model = Engine.computePortfolio(data, state.filters, getSimState());
     var banner = document.getElementById('answerBanner');
     banner.classList.toggle('sim-active', model.isSimActive);
     document.getElementById('simActiveTag').style.display = model.isSimActive ? 'inline-flex' : 'none';
@@ -495,6 +697,7 @@
     }
 
     renderKpis(model, Boolean(opts && opts.animateKpis));
+    renderExecutiveCockpit(model);
     Charts.renderSankey(document.getElementById('sankeyChart'), model, state.lang, state.filters.pillarId, onPillarClick);
     Charts.renderWaterfall(document.getElementById('waterfallChart'), model, state.lang);
     Charts.renderTrajectory(document.getElementById('trajectoryChart'), model, state.horizonMonths, state.lang);
@@ -511,6 +714,7 @@
     });
     renderOverviewTable(model);
     renderValueTree(model);
+    renderGovernanceTab(model);
     renderPortfolioTable(model);
     renderSimulatorTab(model);
     renderRaidAndRegions(model);
@@ -526,7 +730,7 @@
     var pm = document.getElementById('presentModal');
     if (pm && pm.classList.contains('open')) renderPresentSlide();
     if (root.VROMotion) {
-      root.VROMotion.animateChartBars(document.getElementById('tab-overview'));
+      root.VROMotion.animateChartBars(document.getElementById(state.viewMode === 'executive' ? 'executiveCockpit' : 'tab-overview'));
       if (model.isSimActive) root.VROMotion.pulseShockedNodes(document.getElementById('dagChart'));
       else root.VROMotion.stopShockPulse();
     }
@@ -543,6 +747,45 @@
 
   function bindEvents() {
     document.getElementById('btnThemeToggle').addEventListener('click', function () { applyTheme(state.theme === 'dark' ? 'light' : 'dark'); });
+    document.getElementById('btnModeExec').addEventListener('click', function () { state.viewMode = 'executive'; applyViewMode(); renderAll(); });
+    document.getElementById('btnModeOps').addEventListener('click', function () { state.viewMode = 'operational'; applyViewMode(); renderAll(); });
+    document.getElementById('btnGoOperational').addEventListener('click', function () { openOperationalTab('overview'); renderAll(); });
+    document.getElementById('btnJumpGovernance').addEventListener('click', function () { openOperationalTab('governance'); renderAll(); });
+    document.querySelectorAll('.gov-filter-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.govStatusFilter = btn.getAttribute('data-gstatus');
+        document.querySelectorAll('.gov-filter-btn').forEach(function (b) { b.classList.toggle('active-pill', b === btn); });
+        renderAll();
+      });
+    });
+    document.getElementById('mainContent').addEventListener('click', function (ev) {
+      var optBtn = ev.target.closest('.decision-option');
+      if (optBtn) {
+        var did = optBtn.getAttribute('data-dec-id'), oid = optBtn.getAttribute('data-opt-id');
+        state.decisionOverrides[did] = Object.assign({}, state.decisionOverrides[did], { selectedOptionId: oid });
+        renderAll();
+        return;
+      }
+      var inspBtn = ev.target.closest('.inspect-init-btn');
+      if (inspBtn) {
+        openDrawer(inspBtn.getAttribute('data-id'));
+        return;
+      }
+      var actBtn = ev.target.closest('.action-toggle-btn');
+      if (actBtn) {
+        var aid = actBtn.getAttribute('data-act-id'), cur = actBtn.getAttribute('data-cur-status');
+        state.actionOverrides[aid] = { status: cur === 'Closed' ? 'In Progress' : 'Closed' };
+        renderAll();
+      }
+    });
+    document.getElementById('mainContent').addEventListener('change', function (ev) {
+      var sel = ev.target.closest('.dec-status-select');
+      if (sel) {
+        var did = sel.getAttribute('data-dec-id');
+        state.decisionOverrides[did] = Object.assign({}, state.decisionOverrides[did], { status: sel.value });
+        renderAll();
+      }
+    });
     document.getElementById('btnCamOrbital').addEventListener('click', function () { if (earthArt) earthArt.set({ view: Object.assign({}, CAMERAS.orbital) }); });
     document.getElementById('btnCamRiyadh').addEventListener('click', function () { if (earthArt) earthArt.set({ view: Object.assign({}, CAMERAS.riyadh) }); });
     document.getElementById('btnCamWest').addEventListener('click', function () { if (earthArt) earthArt.set({ view: Object.assign({}, CAMERAS.west) }); });
@@ -635,7 +878,8 @@
 
   applyTheme(state.theme);
   applyTranslations();
-  initEarthArt(Engine.computePortfolio(data, state.filters, state.sim));
+  applyViewMode();
+  initEarthArt(Engine.computePortfolio(data, state.filters, getSimState()));
   bindEvents();
   renderAll({ animateKpis: true });
   if (root.VROMotion) root.VROMotion.animateEntrance();

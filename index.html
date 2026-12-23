@@ -62,7 +62,7 @@
   <div class="trust-bar" aria-label="Data Provenance & Exports">
     <div class="trust-inner">
       <div class="trust-meta">
-        <span><span class="trust-dot" aria-hidden="true"></span><span id="trustUpdated">Last updated: 2026-12-13</span></span>
+        <span><span class="trust-dot" aria-hidden="true"></span><span id="trustUpdated">Last updated: 2026-12-23</span></span>
         <span id="trustSource">Source: Illustrative / Synthetic KSA Dataset (15 Initiatives · 16 Directorates)</span>
         <span id="trustCadence">Cadence: Weekly SteerCo · L0–L5 Governance</span>
       </div>
@@ -75,6 +75,15 @@
   </div>
 
   <main class="container" id="mainContent">
+    <section class="view-mode-bar" aria-label="View Mode Switcher">
+      <div class="mode-switch" role="group" aria-label="Executive vs Operational View">
+        <button type="button" class="mode-btn active" id="btnModeExec" aria-pressed="true" data-i18n="modeExec">Executive View</button>
+        <button type="button" class="mode-btn" id="btnModeOps" aria-pressed="false" data-i18n="modeOps">Operational Details</button>
+      </div>
+      <span class="mode-hint" id="viewModeHint" data-i18n="modeHintExec">SteerCo Cockpit: status, critical variances, decisions &amp; delay impact</span>
+      <button type="button" class="btn btn-ghost btn-sm" id="btnJumpGovernance" data-i18n="execJumpGovernance">Governance Matrix</button>
+    </section>
+
     <section class="answer-banner" id="answerBanner">
       <div>
         <div class="answer-kicker">
@@ -86,7 +95,59 @@
       <button type="button" class="btn btn-ghost btn-sm" id="btnResetSimBanner" style="display:none;" data-i18n="resetSim">Reset Stress Test</button>
     </section>
 
-    <section class="filter-bar" aria-label="Portfolio Filters">
+    <!-- Executive Cockpit (Default View — separated from operational detail) -->
+    <section id="executiveCockpit" aria-label="Executive SteerCo Cockpit">
+      <div class="exec-status-strip" id="execStatusStrip"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" data-i18n="execDecisionsTitle">Executive SteerCo Decisions Required</h2>
+            <p class="card-sub" data-i18n="execDecisionsSub">Every critical variance translated into decision alternatives, recommendation, owner authority, deadline, and financial cost of delay.</p>
+          </div>
+          <span class="badge badge-red num" id="execDecisionsBadge">5 pending</span>
+        </div>
+        <div class="decision-grid" id="execDecisionsGrid"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" data-i18n="secWaterfall">Value Realization Waterfall Bridge</h2>
+              <p class="card-sub" data-i18n="secWaterfallSub"></p>
+            </div>
+          </div>
+          <div class="chart-box" id="execWaterfallChart"></div>
+          <div class="card-foot">
+            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-23</span>
+            <span data-i18n="unitSarM">Unit: SAR Millions</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" data-i18n="secRiskMatrix">Initiative Value vs. Schedule Slippage Matrix (15 Bubbles)</h2>
+              <p class="card-sub" data-i18n="secRiskMatrixSub"></p>
+            </div>
+          </div>
+          <div class="chart-box" id="execRiskMatrixChart"></div>
+          <div class="card-foot">
+            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-23</span>
+            <span data-i18n="clickBubbleNote">Click any bubble to inspect</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exec-cta-bar">
+        <span class="mode-hint" data-i18n="modeHintOps">Full PMO Workspace: filters, Sankey, simulator, RAID &amp; closed-loop governance</span>
+        <button type="button" class="btn btn-primary" id="btnGoOperational" data-i18n="btnGoOperational">Open Full Operational Details (Filters, Simulator &amp; Governance Matrix) →</button>
+      </div>
+    </section>
+
+    <!-- Operational Workspace (Filters, KPIs, Deep-Dive Tabs & Closed-Loop Governance) -->
+    <div id="operationalWorkspace" hidden>
+    <section class="filter-bar" id="filterBar" aria-label="Portfolio Filters">
       <div class="filter-group">
         <label for="filterPillar" data-i18n="filterPillar">Strategic Pillar</label>
         <select id="filterPillar"></select>
@@ -112,6 +173,7 @@
 
     <nav class="tabs" role="tablist" aria-label="Dashboard Sections">
       <button type="button" role="tab" aria-selected="true" class="tab-btn active" data-tab="overview" data-i18n="tabOverview">Overview &amp; Value Bridge</button>
+      <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab="governance" data-i18n="tabGovernance">SteerCo Decisions &amp; Closure</button>
       <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab="portfolio" data-i18n="tabPortfolio">Initiative Portfolio</button>
       <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab="simulator" data-i18n="tabSimulator">Delay &amp; Risk Simulator</button>
       <button type="button" role="tab" aria-selected="false" class="tab-btn" data-tab="raid" data-i18n="tabRaid">RAID &amp; 16-Region ADKAR</button>
@@ -130,7 +192,7 @@
         </div>
         <div class="chart-box" id="sankeyChart"></div>
         <div class="card-foot">
-          <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-13</span>
+          <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-23</span>
           <span data-i18n="unitSarM">Unit: SAR Millions</span>
         </div>
       </div>
@@ -145,7 +207,7 @@
           </div>
           <div class="chart-box" id="waterfallChart"></div>
           <div class="card-foot">
-            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-13</span>
+            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-23</span>
             <span data-i18n="unitSarM">Unit: SAR Millions</span>
           </div>
         </div>
@@ -163,7 +225,7 @@
           </div>
           <div class="chart-box" id="trajectoryChart"></div>
           <div class="card-foot">
-            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-13</span>
+            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-23</span>
             <span data-i18n="hoverInspectNote">Interactive crosshair scrubber</span>
           </div>
         </div>
@@ -179,7 +241,7 @@
           </div>
           <div class="chart-box" id="pillarDonutChart"></div>
           <div class="card-foot">
-            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-13</span>
+            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-23</span>
             <span data-i18n="unitSarM">Unit: SAR Millions</span>
           </div>
         </div>
@@ -192,7 +254,7 @@
           </div>
           <div class="chart-box" id="riskMatrixChart"></div>
           <div class="card-foot">
-            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-13</span>
+            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-23</span>
             <span data-i18n="clickBubbleNote">Click any bubble to inspect</span>
           </div>
         </div>
@@ -208,7 +270,7 @@
           </div>
           <div class="chart-box" id="adkarMatrixChart"></div>
           <div class="card-foot">
-            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-13</span>
+            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-23</span>
             <span data-i18n="unitAdkarPts">Scale: 0–100 ADKAR Readiness Index</span>
           </div>
         </div>
@@ -221,7 +283,7 @@
           </div>
           <div class="chart-box" id="funnelChart"></div>
           <div class="card-foot">
-            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-13</span>
+            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-23</span>
             <span data-i18n="interactiveFilterNote">Interactive stage filter</span>
           </div>
         </div>
@@ -245,6 +307,37 @@
           </div>
         </div>
         <div class="tree-grid" id="valueTree"></div>
+      </div>
+    </section>
+
+    <!-- Tab: SteerCo Decisions & Closed-Loop Governance -->
+    <section class="tab-panel" id="tab-governance">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" data-i18n="secDecRegister">SteerCo Decision Register &amp; Implementation Tracking</h2>
+            <p class="card-sub" data-i18n="secDecRegisterSub"></p>
+          </div>
+          <span class="badge badge-navy num" id="govDecSummaryBadge"></span>
+        </div>
+        <div class="table-wrap" id="decisionRegisterTable"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" data-i18n="secGovMatrix">Closed-Loop Governance Matrix (Milestones ↔ RAID ↔ Dependencies ↔ Corrective Actions)</h2>
+            <p class="card-sub" data-i18n="secGovMatrixSub"></p>
+          </div>
+          <div class="gov-filter-bar" role="group" aria-label="Filter Corrective Actions by Status">
+            <button type="button" class="btn btn-ghost btn-sm gov-filter-btn active-pill" data-gstatus="ALL" data-i18n="govFilterAll">All</button>
+            <button type="button" class="btn btn-ghost btn-sm gov-filter-btn" data-gstatus="Overdue" data-i18n="govFilterOverdue">Overdue</button>
+            <button type="button" class="btn btn-ghost btn-sm gov-filter-btn" data-gstatus="At Risk" data-i18n="govFilterAtRisk">At Risk</button>
+            <button type="button" class="btn btn-ghost btn-sm gov-filter-btn" data-gstatus="In Progress" data-i18n="govFilterInProgress">In Progress</button>
+            <button type="button" class="btn btn-ghost btn-sm gov-filter-btn" data-gstatus="Closed" data-i18n="govFilterClosed">Closed</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="governanceMatrixTable"></div>
       </div>
     </section>
 
@@ -339,6 +432,7 @@
         </div>
       </div>
     </section>
+    </div><!-- /#operationalWorkspace -->
   </main>
 
   <footer class="footer">

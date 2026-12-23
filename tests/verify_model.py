@@ -18,6 +18,37 @@ def check_data_reconciliation(data: dict) -> None:
     assert len(inits) == 15, f"Expected 15 initiatives, got {len(inits)}"
     assert len(data["regions"]) == 16, f"Expected 16 regions, got {len(data['regions'])}"
     assert len(data["raid"]) == 12, f"Expected 12 RAID items, got {len(data['raid'])}"
+    assert len(data.get("decisions", [])) == 5, f"Expected 5 SteerCo decisions, got {len(data.get('decisions', []))}"
+    assert len(data.get("correctiveActions", [])) == 10, f"Expected 10 corrective actions, got {len(data.get('correctiveActions', []))}"
+
+    init_ids = {i["id"] for i in inits}
+    raid_ids = {r["id"] for r in data["raid"]}
+
+    # Validate enriched RAID governance fields
+    for r in data["raid"]:
+        for key in ["dueDate", "status", "linkedMilestone_en", "linkedMilestone_ar", "escalationTrigger_en", "escalationTrigger_ar"]:
+            assert r.get(key), f"{r['id']} missing {key}"
+
+    # Validate SteerCo decisions pack
+    for d in data["decisions"]:
+        assert d["initiativeId"] in init_ids, f"{d['id']} invalid initiativeId {d['initiativeId']}"
+        assert d.get("raidIds") and all(rid in raid_ids for rid in d["raidIds"]), f"{d['id']} invalid raidIds"
+        assert d.get("delayImpactM", 0) > 0, f"{d['id']} delayImpactM must be > 0"
+        for key in ["authority_en", "authority_ar", "dueDate", "recommendation_en", "recommendation_ar", "escalationPath_en", "escalationPath_ar"]:
+            assert d.get(key), f"{d['id']} missing {key}"
+        opts = d.get("options", [])
+        assert len(opts) >= 2, f"{d['id']} needs >= 2 options"
+        rec_count = sum(1 for o in opts if o.get("recommended"))
+        assert rec_count == 1, f"{d['id']} must have exactly 1 recommended option, got {rec_count}"
+
+    # Validate closed-loop corrective actions
+    valid_ca_statuses = {"Overdue", "At Risk", "In Progress", "Closed"}
+    for ca in data["correctiveActions"]:
+        assert ca["initiativeId"] in init_ids, f"{ca['id']} invalid initiativeId"
+        assert ca["raidId"] in raid_ids, f"{ca['id']} invalid raidId"
+        assert ca["status"] in valid_ca_statuses, f"{ca['id']} invalid status {ca['status']}"
+        for key in ["milestone_en", "milestone_ar", "action_en", "action_ar", "owner_en", "owner_ar", "dueDate", "escalationTrigger_en", "escalationTrigger_ar"]:
+            assert ca.get(key), f"{ca['id']} missing {key}"
 
     total_target = round(sum(p["targetValueM"] for p in pillars.values()), 2)
     total_budget = round(sum(p["budgetM"] for p in pillars.values()), 2)
@@ -88,6 +119,22 @@ def check_js_engine() -> None:
     if (sim.kpis.simBudgetTotalM <= base.kpis.simBudgetTotalM)
       throw new Error('Expected budget to increase under +15% variance');
 
+    // Governance & Decision Support invariants
+    if (base.kpis.pendingDecisionsCount !== 5)
+      throw new Error('Expected 5 pending decisions, got ' + base.kpis.pendingDecisionsCount);
+    if (base.kpis.totalDecisionDelayCostM <= 0)
+      throw new Error('Expected positive totalDecisionDelayCostM');
+    const govSim = engine.computePortfolio(data, {{}}, {{
+      decisionOverrides: {{ 'DEC-01': {{ status: 'Approved', selectedOptionId: 'A' }} }},
+      actionOverrides: {{ 'CA-01': {{ status: 'Closed' }} }}
+    }});
+    if (govSim.kpis.pendingDecisionsCount !== 4)
+      throw new Error('Expected 4 pending decisions after approving DEC-01, got ' + govSim.kpis.pendingDecisionsCount);
+    if (govSim.kpis.totalDecisionDelayCostM >= base.kpis.totalDecisionDelayCostM)
+      throw new Error('Expected delay cost exposure to decrease after approving DEC-01');
+    if (govSim.kpis.actionClosureRatePct <= base.kpis.actionClosureRatePct)
+      throw new Error('Expected actionClosureRatePct to rise after closing CA-01');
+
     console.log(JSON.stringify({{
       baseTarget: base.kpis.targetTotalM,
       baseL3: base.kpis.l3TotalM,
@@ -96,7 +143,11 @@ def check_js_engine() -> None:
       baseVaR: base.kpis.baseValueAtRiskM,
       simVaR: sim.kpis.simValueAtRiskM,
       simL4: sim.kpis.l4TotalM,
-      cascadeCount: sim.kpis.cascadeCount
+      cascadeCount: sim.kpis.cascadeCount,
+      pendingDecisions: base.kpis.pendingDecisionsCount,
+      delayExposureM: base.kpis.totalDecisionDelayCostM,
+      closureRateBase: base.kpis.actionClosureRatePct,
+      closureRateAfter: govSim.kpis.actionClosureRatePct
     }}));
     """
     res = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)

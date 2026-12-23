@@ -324,14 +324,94 @@
 
     // Filtered RAID items
     var visibleIds = {};
+    var allById = {};
+    allEnriched.forEach(function (it) { allById[it.id] = it; });
     filtered.forEach(function (it) { visibleIds[it.id] = true; });
+    var raidById = {};
+    (data.raid || []).forEach(function (r) { raidById[r.id] = Object.assign({}, r, { severity: r.likelihood * r.impact }); });
     var filteredRaid = (data.raid || []).filter(function (r) {
       return visibleIds[r.initiativeId];
     }).map(function (r) {
-      return Object.assign({}, r, { severity: r.likelihood * r.impact });
+      return raidById[r.id];
     }).sort(function (a, b) {
       return b.severity - a.severity;
     });
+
+    // Enriched SteerCo Decisions & Closed-Loop Corrective Actions
+    var decisionOverrides = simState.decisionOverrides || {};
+    var actionOverrides = simState.actionOverrides || {};
+
+    var allEnrichedActions = (data.correctiveActions || []).map(function (ca) {
+      var init = allById[ca.initiativeId];
+      var raid = raidById[ca.raidId];
+      var ov = actionOverrides[ca.id] || {};
+      var effStatus = ov.status || ca.status;
+      var effProg = effStatus === 'Closed' ? 100 : (ov.status && ca.status === 'Closed' ? 50 : ca.progressPct);
+      return Object.assign({}, ca, {
+        initTitle_en: init ? init.title_en : '',
+        initTitle_ar: init ? init.title_ar : '',
+        initRag: init ? init.simRag : 'Amber',
+        raidSeverity: raid ? raid.severity : 0,
+        effectiveStatus: effStatus,
+        effectiveProgressPct: effProg,
+        isOverdue: effStatus === 'Overdue'
+      });
+    });
+    var filteredActions = allEnrichedActions.filter(function (ca) {
+      return visibleIds[ca.initiativeId];
+    });
+
+    var allEnrichedDecisions = (data.decisions || []).map(function (d) {
+      var init = allById[d.initiativeId];
+      var ov = decisionOverrides[d.id] || {};
+      var recOpt = (d.options || []).find(function (o) { return o.recommended; }) || (d.options || [])[0];
+      var recId = recOpt ? recOpt.id : null;
+      var selId = ov.selectedOptionId || recId;
+      var effStatus = ov.status || d.status;
+      var addedMo = init ? init.addedDelayMonths : 0;
+      var simDelayCost = round2(d.delayImpactM * (1 + addedMo * 0.25));
+      var linkedActs = allEnrichedActions.filter(function (ca) { return ca.decisionId === d.id; });
+      var linkedClosed = linkedActs.filter(function (ca) { return ca.effectiveStatus === 'Closed'; }).length;
+      return Object.assign({}, d, {
+        initTitle_en: init ? init.title_en : '',
+        initTitle_ar: init ? init.title_ar : '',
+        initRag: init ? init.simRag : 'Amber',
+        initDelayMonths: init ? init.totalDelayMonths : 0,
+        downstreamCount: (cascade.dependents[d.initiativeId] || []).length,
+        recommendedOptionId: recId,
+        selectedOptionId: selId,
+        effectiveStatus: effStatus,
+        simDelayImpactM: simDelayCost,
+        linkedActionsTotal: linkedActs.length,
+        linkedActionsClosed: linkedClosed
+      });
+    });
+    var filteredDecisions = allEnrichedDecisions.filter(function (d) {
+      return visibleIds[d.initiativeId];
+    });
+
+    var pendingDecisionsCount = 0;
+    var approvedDecisionsCount = 0;
+    var totalDecisionDelayCostM = 0;
+    filteredDecisions.forEach(function (d) {
+      if (d.effectiveStatus === 'Approved') {
+        approvedDecisionsCount += 1;
+      } else {
+        pendingDecisionsCount += 1;
+        totalDecisionDelayCostM += d.simDelayImpactM;
+      }
+    });
+    totalDecisionDelayCostM = round2(totalDecisionDelayCostM);
+
+    var openActionsCount = 0;
+    var overdueActionsCount = 0;
+    var closedActionsCount = 0;
+    filteredActions.forEach(function (ca) {
+      if (ca.effectiveStatus === 'Closed') closedActionsCount += 1;
+      else openActionsCount += 1;
+      if (ca.effectiveStatus === 'Overdue') overdueActionsCount += 1;
+    });
+    var actionClosureRatePct = filteredActions.length > 0 ? round1((closedActionsCount / filteredActions.length) * 100) : 0;
 
     // Dynamic Answer-First executive headline
     var isSimActive = (extraDelayMonths > 0 && !!shockInitId) || budgetVariancePct !== 0 || adkarShockPts < 0;
@@ -355,6 +435,10 @@
       waterfall: waterfall,
       regions: simRegions,
       raid: filteredRaid,
+      decisions: filteredDecisions,
+      allDecisions: allEnrichedDecisions,
+      correctiveActions: filteredActions,
+      allCorrectiveActions: allEnrichedActions,
       headline_en: headlineEn,
       headline_ar: headlineAr,
       kpis: {
@@ -380,7 +464,16 @@
         addedRiskM: addedRiskM,
         avgPortfolioAdkar: avgPortfolioAdkar,
         ragCounts: ragCounts,
-        cascadeCount: cascadeCount
+        cascadeCount: cascadeCount,
+        totalDecisionsCount: filteredDecisions.length,
+        pendingDecisionsCount: pendingDecisionsCount,
+        approvedDecisionsCount: approvedDecisionsCount,
+        totalDecisionDelayCostM: totalDecisionDelayCostM,
+        totalActionsCount: filteredActions.length,
+        openActionsCount: openActionsCount,
+        overdueActionsCount: overdueActionsCount,
+        closedActionsCount: closedActionsCount,
+        actionClosureRatePct: actionClosureRatePct
       }
     };
   }
