@@ -19,6 +19,7 @@ def check_data_reconciliation(data: dict) -> None:
     assert len(data["regions"]) == 16, f"Expected 16 regions, got {len(data['regions'])}"
     assert len(data["raid"]) == 12, f"Expected 12 RAID items, got {len(data['raid'])}"
     assert len(data.get("decisions", [])) == 5, f"Expected 5 SteerCo decisions, got {len(data.get('decisions', []))}"
+    assert len(data.get("decisionReviews", [])) == 3, f"Expected 3 decision reviews, got {len(data.get('decisionReviews', []))}"
     assert len(data.get("correctiveActions", [])) == 10, f"Expected 10 corrective actions, got {len(data.get('correctiveActions', []))}"
 
     init_ids = {i["id"] for i in inits}
@@ -40,6 +41,18 @@ def check_data_reconciliation(data: dict) -> None:
         assert len(opts) >= 2, f"{d['id']} needs >= 2 options"
         rec_count = sum(1 for o in opts if o.get("recommended"))
         assert rec_count == 1, f"{d['id']} must have exactly 1 recommended option, got {rec_count}"
+        for o in opts:
+            imp = o.get("impact")
+            assert imp, f"{d['id']} option {o['id']} missing impact"
+            for ik in ["financialDeltaM", "scheduleDeltaMonths", "strategicDeltaPts", "confidencePct"]:
+                assert ik in imp, f"{d['id']} option {o['id']} impact missing {ik}"
+            assert 50 <= imp["confidencePct"] <= 99, f"{d['id']} option {o['id']} confidence out of range"
+        assert d.get("postExecutionDefault", {}).get("actualRealizationPct"), f"{d['id']} missing postExecutionDefault"
+
+    for rev in data["decisionReviews"]:
+        assert rev["initiativeId"] in init_ids, f"{rev['id']} invalid initiativeId"
+        for rk in ["title_en", "title_ar", "expectedFinancialM", "actualFinancialM", "expectedScheduleMonths", "actualScheduleMonths", "expectedStrategicPts", "actualStrategicPts", "lessons_en", "lessons_ar"]:
+            assert rev.get(rk) is not None, f"{rev['id']} missing {rk}"
 
     # Validate closed-loop corrective actions
     valid_ca_statuses = {"Overdue", "At Risk", "In Progress", "Closed"}
@@ -135,6 +148,39 @@ def check_js_engine() -> None:
     if (govSim.kpis.actionClosureRatePct <= base.kpis.actionClosureRatePct)
       throw new Error('Expected actionClosureRatePct to rise after closing CA-01');
 
+    // Dynamic Decision Impact Simulator & Post-Execution Effectiveness invariants
+    const optASim = engine.computePortfolio(data, {{}}, {{ decisionOverrides: {{ 'DEC-01': {{ selectedOptionId: 'A' }} }} }});
+    const optCSim = engine.computePortfolio(data, {{}}, {{ decisionOverrides: {{ 'DEC-01': {{ selectedOptionId: 'C' }} }} }});
+    if (optCSim.decisionImpact.selectedFinancialDeltaM >= optASim.decisionImpact.selectedFinancialDeltaM)
+      throw new Error('Option C should lower selectedFinancialDeltaM vs Option A');
+    if (optCSim.decisionImpact.selectedScheduleDeltaMonths <= optASim.decisionImpact.selectedScheduleDeltaMonths)
+      throw new Error('Option C should worsen selectedScheduleDeltaMonths vs Option A');
+    if (optCSim.decisionImpact.selectedStrategicDeltaPts >= optASim.decisionImpact.selectedStrategicDeltaPts)
+      throw new Error('Option C should lower selectedStrategicDeltaPts vs Option A');
+
+    const appliedSim = engine.computePortfolio(data, {{}}, {{ applyDecisionSim: true }});
+    if (appliedSim.kpis.l4TotalM === base.kpis.l4TotalM)
+      throw new Error('Expected applyDecisionSim to shift portfolio l4TotalM');
+    if (appliedSim.kpis.simBudgetTotalM <= base.kpis.simBudgetTotalM)
+      throw new Error('Expected applyDecisionSim to include selected option costs in budget');
+
+    if (base.decisionEffectiveness.evaluatedCount !== 3)
+      throw new Error('Expected 3 baseline decision reviews, got ' + base.decisionEffectiveness.evaluatedCount);
+    if (govSim.decisionEffectiveness.evaluatedCount !== 4)
+      throw new Error('Expected 4 evaluated decisions after approving DEC-01, got ' + govSim.decisionEffectiveness.evaluatedCount);
+    const lowActual = engine.computePortfolio(data, {{}}, {{
+      decisionOverrides: {{ 'DEC-01': {{ status: 'Approved', selectedOptionId: 'A' }} }},
+      actualOverrides: {{ 'DEC-01': {{ realizationPct: 65 }} }}
+    }});
+    const highActual = engine.computePortfolio(data, {{}}, {{
+      decisionOverrides: {{ 'DEC-01': {{ status: 'Approved', selectedOptionId: 'A' }} }},
+      actualOverrides: {{ 'DEC-01': {{ realizationPct: 115 }} }}
+    }});
+    if (highActual.decisionEffectiveness.totalActualFinancialM <= lowActual.decisionEffectiveness.totalActualFinancialM)
+      throw new Error('Higher actual realization % should increase totalActualFinancialM');
+    if (highActual.decisionEffectiveness.avgEffectivenessPct <= lowActual.decisionEffectiveness.avgEffectivenessPct)
+      throw new Error('Higher actual realization % should increase avgEffectivenessPct');
+
     console.log(JSON.stringify({{
       baseTarget: base.kpis.targetTotalM,
       baseL3: base.kpis.l3TotalM,
@@ -143,11 +189,16 @@ def check_js_engine() -> None:
       baseVaR: base.kpis.baseValueAtRiskM,
       simVaR: sim.kpis.simValueAtRiskM,
       simL4: sim.kpis.l4TotalM,
+      appliedL4: appliedSim.kpis.l4TotalM,
       cascadeCount: sim.kpis.cascadeCount,
       pendingDecisions: base.kpis.pendingDecisionsCount,
       delayExposureM: base.kpis.totalDecisionDelayCostM,
       closureRateBase: base.kpis.actionClosureRatePct,
-      closureRateAfter: govSim.kpis.actionClosureRatePct
+      closureRateAfter: govSim.kpis.actionClosureRatePct,
+      effBaseCount: base.decisionEffectiveness.evaluatedCount,
+      effBasePct: base.decisionEffectiveness.avgEffectivenessPct,
+      effAfterLow: lowActual.decisionEffectiveness.avgEffectivenessPct,
+      effAfterHigh: highActual.decisionEffectiveness.avgEffectivenessPct
     }}));
     """
     res = subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True)

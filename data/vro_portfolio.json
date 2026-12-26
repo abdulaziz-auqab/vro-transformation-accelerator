@@ -8,7 +8,7 @@
     "entity_ar": "نموذج استرشادي لمكتب تحقيق الرؤية في جهة حكومية سعودية (بيانات محاكاة)",
     "disclaimer_en": "Illustrative / Synthetic KSA Dataset modeled on Saudi Vision 2030 VRO stage-gate practices. No confidential or proprietary government data is included.",
     "disclaimer_ar": "بيانات محاكاة استرشادية (Illustrative / Synthetic KSA Dataset) مصممة وفق منهجيات مكاتب تحقيق الرؤية (VRO) في رؤية السعودية 2030، ولا تحتوي على أي بيانات حكومية حقيقية أو سرية.",
-    "asOfDate": "2026-12-23",
+    "asOfDate": "2026-12-26",
     "currency": "SAR M",
     "author": {
       "name_en": "Abdulaziz Auqab Alharbi",
@@ -1224,7 +1224,13 @@
           "timeImpact_ar": "يستعيد شهرين (إطلاق L4 في فبراير 2027)",
           "tradeoff_en": "Requires short-term IT vendor overtime and parallel staging QA.",
           "tradeoff_ar": "يتطلب تكلفة إضافية محدودة واختبارات جودة متوازية للجدول المرحلي.",
-          "recommended": true
+          "recommended": true,
+          "impact": {
+            "financialDeltaM": 2.35,
+            "scheduleDeltaMonths": -2.0,
+            "strategicDeltaPts": 6.5,
+            "confidencePct": 86
+          }
         },
         {
           "id": "B",
@@ -1235,7 +1241,13 @@
           "timeImpact_ar": "تأخير إضافي 3 أشهر (تأجيل L4 للربع الثاني 2027)",
           "tradeoff_en": "Saves immediate vendor spend but sustains SLA leakage and rework.",
           "tradeoff_ar": "يوفّر تكلفة المورد حالياً لكنه يطيل تسرب الوفورات وعبء المراجعة اليدوية.",
-          "recommended": false
+          "recommended": false,
+          "impact": {
+            "financialDeltaM": -2.7,
+            "scheduleDeltaMonths": 3.0,
+            "strategicDeltaPts": -4.0,
+            "confidencePct": 72
+          }
         },
         {
           "id": "C",
@@ -1246,9 +1258,20 @@
           "timeImpact_ar": "تأخير +5 أشهر لإعادة الطرح ونقل المعرفة",
           "tradeoff_en": "Higher long-term flexibility but unacceptable FY27 value erosion.",
           "tradeoff_ar": "مرونة أعلى مستقبلاً لكن بتكلفة وزمن غير مقبولين لأثر 2027.",
-          "recommended": false
+          "recommended": false,
+          "impact": {
+            "financialDeltaM": -4.8,
+            "scheduleDeltaMonths": 5.0,
+            "strategicDeltaPts": -7.5,
+            "confidencePct": 58
+          }
         }
-      ]
+      ],
+      "postExecutionDefault": {
+        "actualRealizationPct": 92,
+        "reviewCycle_en": "Q1 2027 (60 days post-approval)",
+        "reviewCycle_ar": "الربع الأول 2027 (بعد 60 يوماً من الاعتماد)"
+      }
     },
     {
       "id": "DEC-02",
@@ -1285,7 +1308,13 @@
           "timeImpact_ar": "يستعيد الرؤية التنفيذية الحية خلال أسبوعين",
           "tradeoff_en": "Field shift panel displays T-7 snapshot until INIT-10 finishes.",
           "tradeoff_ar": "تظهر بيانات المناوبات الميدانية بتحديث أسبوعي مؤقت لحين اكتمال INIT-10.",
-          "recommended": true
+          "recommended": true,
+          "impact": {
+            "financialDeltaM": 2.1,
+            "scheduleDeltaMonths": -2.0,
+            "strategicDeltaPts": 7.0,
+            "confidencePct": 89
+          }
         },
         {
           "id": "B",
@@ -1296,7 +1325,13 @@
           "tradeoff_en": "Avoids partial release but delays executive decision cadence.",
           "timeImpact_ar": "تأخير إضافي شهرين ونصف في الرؤية التنفيذية",
           "tradeoff_ar": "يتجنب الإطلاق الجزئي لكنه يؤخر إيقاع اتخاذ القرار.",
-          "recommended": false
+          "recommended": false,
+          "impact": {
+            "financialDeltaM": -1.9,
+            "scheduleDeltaMonths": 2.5,
+            "strategicDeltaPts": -5.5,
+            "confidencePct": 75
+          }
         },
         {
           "id": "C",
@@ -1307,9 +1342,20 @@
           "timeImpact_ar": "حل مؤقت خلال أسبوع مع مخاطر أخطاء مطابقة عالية",
           "tradeoff_en": "Consumes 18 analyst hrs/week and lacks live RAID linkage.",
           "tradeoff_ar": "يستهلك 18 ساعة عمل محلل أسبوعياً دون ربط حي بالمخاطر والاعتماديات.",
-          "recommended": false
+          "recommended": false,
+          "impact": {
+            "financialDeltaM": -0.6,
+            "scheduleDeltaMonths": 0.5,
+            "strategicDeltaPts": -1.5,
+            "confidencePct": 64
+          }
         }
-      ]
+      ],
+      "postExecutionDefault": {
+        "actualRealizationPct": 95,
+        "reviewCycle_en": "Q1 2027 (30 days post-approval)",
+        "reviewCycle_ar": "الربع الأول 2027 (بعد 30 يوماً من الاعتماد)"
+      }
     },
     {
       "id": "DEC-03",
@@ -1345,7 +1391,13 @@
           "timeImpact_ar": "يفك ارتباط INIT-04 و07 خلال 3 أسابيع",
           "tradeoff_en": "Requires brief legal sign-off memo for digital signature parity.",
           "tradeoff_ar": "يتطلب مذكرة قانونية سريعة لتأكيد حجية التوقيع الإلكتروني.",
-          "recommended": true
+          "recommended": true,
+          "impact": {
+            "financialDeltaM": 2.6,
+            "scheduleDeltaMonths": -1.5,
+            "strategicDeltaPts": 6.0,
+            "confidencePct": 88
+          }
         },
         {
           "id": "B",
@@ -1356,9 +1408,20 @@
           "timeImpact_ar": "تأخير إضافي +3 أشهر للأتمتة الكاملة والمبادرات التابعة",
           "tradeoff_en": "Minimizes regional pushback but sustains duplicate archiving.",
           "tradeoff_ar": "يخفف المقاومة الميدانية مؤقتاً لكنه يكرّس الازدواجية والتأخير.",
-          "recommended": false
+          "recommended": false,
+          "impact": {
+            "financialDeltaM": -2.2,
+            "scheduleDeltaMonths": 3.0,
+            "strategicDeltaPts": -4.5,
+            "confidencePct": 70
+          }
         }
-      ]
+      ],
+      "postExecutionDefault": {
+        "actualRealizationPct": 88,
+        "reviewCycle_en": "Q1 2027 (45 days post-approval)",
+        "reviewCycle_ar": "الربع الأول 2027 (بعد 45 يوماً من الاعتماد)"
+      }
     },
     {
       "id": "DEC-04",
@@ -1395,7 +1458,13 @@
           "timeImpact_ar": "يخفض المشتريات المبعثرة دون 8% خلال 6 أسابيع",
           "tradeoff_en": "Short transition spike in exception tickets during weeks 1–2.",
           "tradeoff_ar": "ارتفاع مؤقت في طلبات الاستثناء خلال أول أسبوعين من التطبيق.",
-          "recommended": true
+          "recommended": true,
+          "impact": {
+            "financialDeltaM": 1.85,
+            "scheduleDeltaMonths": -1.0,
+            "strategicDeltaPts": 5.0,
+            "confidencePct": 90
+          }
         },
         {
           "id": "B",
@@ -1406,7 +1475,13 @@
           "timeImpact_ar": "أثر سلوكي ضعيف واستمرار تسرب ~1.8 مليون ريال سنوياً",
           "tradeoff_en": "Zero operational friction but misses L5 audit target.",
           "tradeoff_ar": "بلا احتكاك تشغيلي لكنه يضعف تحقيق مستهدف التدقيق L5.",
-          "recommended": false
+          "recommended": false,
+          "impact": {
+            "financialDeltaM": -1.8,
+            "scheduleDeltaMonths": 1.5,
+            "strategicDeltaPts": -3.5,
+            "confidencePct": 74
+          }
         },
         {
           "id": "C",
@@ -1417,9 +1492,20 @@
           "timeImpact_ar": "يُحدث تفاوتاً في الأسعار وتراجعاً في وفورات الحجم",
           "tradeoff_en": "Simplifies remote purchases but weakens framework leverage.",
           "tradeoff_ar": "يسهّل الشراء الميداني لكنه يضعف القوة التفاوضية للعقود الموحدة.",
-          "recommended": false
+          "recommended": false,
+          "impact": {
+            "financialDeltaM": -2.4,
+            "scheduleDeltaMonths": 1.0,
+            "strategicDeltaPts": -4.0,
+            "confidencePct": 68
+          }
         }
-      ]
+      ],
+      "postExecutionDefault": {
+        "actualRealizationPct": 94,
+        "reviewCycle_en": "Q1 2027 (45 days post-approval)",
+        "reviewCycle_ar": "الربع الأول 2027 (بعد 45 يوماً من الاعتماد)"
+      }
     },
     {
       "id": "DEC-05",
@@ -1455,7 +1541,13 @@
           "timeImpact_ar": "يبدأ التجربة والتدريب في 16 منطقة أبكر بـ 6 أسابيع",
           "tradeoff_en": "Excludes classified letters until full GRC tier approval.",
           "tradeoff_ar": "يستثني المراسلات السرية لحين اكتمال الاعتماد النهائي للحوكمة.",
-          "recommended": true
+          "recommended": true,
+          "impact": {
+            "financialDeltaM": 1.4,
+            "scheduleDeltaMonths": -1.5,
+            "strategicDeltaPts": 5.5,
+            "confidencePct": 84
+          }
         },
         {
           "id": "B",
@@ -1466,9 +1558,20 @@
           "timeImpact_ar": "تأخير +3 أشهر للجاهزية التجريبية L4",
           "tradeoff_en": "Zero interim governance scope but loses Q1 adoption momentum.",
           "tradeoff_ar": "يقلل نطاق المراجعة مؤقتاً لكنه يفقد زخم التبني في الربع الأول.",
-          "recommended": false
+          "recommended": false,
+          "impact": {
+            "financialDeltaM": -1.6,
+            "scheduleDeltaMonths": 3.0,
+            "strategicDeltaPts": -4.5,
+            "confidencePct": 78
+          }
         }
-      ]
+      ],
+      "postExecutionDefault": {
+        "actualRealizationPct": 85,
+        "reviewCycle_en": "Q1 2027 (60 days post-approval)",
+        "reviewCycle_ar": "الربع الأول 2027 (بعد 60 يوماً من الاعتماد)"
+      }
     }
   ],
   "correctiveActions": [
@@ -1686,6 +1789,62 @@
       "escalationTrigger_ar": "مغلق — جاهز لحزمة اعتماد التدقيق المالي L5 للربع الرابع",
       "status": "Closed",
       "progressPct": 100
+    }
+  ],
+  "decisionReviews": [
+    {
+      "id": "REV-01",
+      "initiativeId": "INIT-01",
+      "title_en": "Cloud Identity & SSO Mandate (Phase 1)",
+      "title_ar": "إلزام الهوية السحابية والدخول الموحد (المرحلة 1)",
+      "selectedOption_en": "Opt A · Phased directorate cutover with 24/7 migration desk",
+      "selectedOption_ar": "بديل أ · تحويل مرحلي للمناطق مع مكتب دعم هجرة على مدار الساعة",
+      "approvedDate": "2026-08-18",
+      "reviewDate": "2026-11-15",
+      "expectedFinancialM": 4.2,
+      "actualFinancialM": 4.55,
+      "expectedScheduleMonths": -1.5,
+      "actualScheduleMonths": -1.8,
+      "expectedStrategicPts": 6.0,
+      "actualStrategicPts": 6.8,
+      "lessons_en": "Dedicated cutover desk eliminated regional login backlogs and accelerated L5 audit sign-off by 10 days.",
+      "lessons_ar": "مكتب الدعم المخصص قضى على تكدس تذاكر الدخول وسرّع اعتماد التدقيق المالي L5 بعشرة أيام."
+    },
+    {
+      "id": "REV-02",
+      "initiativeId": "INIT-05",
+      "title_en": "Centralized Procurement Catalog Enforcement",
+      "title_ar": "تفعيل كتالوج المشتريات الموحد مركزياً",
+      "selectedOption_en": "Opt A · Mandatory framework contracts for top 12 spend categories",
+      "selectedOption_ar": "بديل أ · عقود إطارية إلزامية لأعلى 12 فئة إنفاق",
+      "approvedDate": "2026-09-10",
+      "reviewDate": "2026-12-01",
+      "expectedFinancialM": 3.4,
+      "actualFinancialM": 2.85,
+      "expectedScheduleMonths": -1.0,
+      "actualScheduleMonths": -0.4,
+      "expectedStrategicPts": 5.0,
+      "actualStrategicPts": 3.9,
+      "lessons_en": "Remote directorate exemptions eroded 16% of projected savings; hard ERP block added as follow-up (DEC-04).",
+      "lessons_ar": "الاستثناءات الميدانية للمناطق البعيدة قلّصت 16% من الوفورات المتوقعة؛ لذا أُضيف حظر ERP الصلب ضمن (DEC-04)."
+    },
+    {
+      "id": "REV-03",
+      "initiativeId": "INIT-09",
+      "title_en": "Unified Service SLA Telemetry Rollout",
+      "title_ar": "إطلاق الرصد الموحد لاتفاقيات مستوى الخدمة SLA",
+      "selectedOption_en": "Opt A · Automated API SLA feed into executive cockpit",
+      "selectedOption_ar": "بديل أ · تغذية آلية لمؤشرات SLA نحو لوحة القيادة التنفيذية",
+      "approvedDate": "2026-10-05",
+      "reviewDate": "2026-12-18",
+      "expectedFinancialM": 2.6,
+      "actualFinancialM": 2.75,
+      "expectedScheduleMonths": -1.0,
+      "actualScheduleMonths": -1.1,
+      "expectedStrategicPts": 4.5,
+      "actualStrategicPts": 4.9,
+      "lessons_en": "Automated telemetry surfaced SLA breaches 3 weeks earlier than manual packs, cutting escalation cycles.",
+      "lessons_ar": "التغذية الآلية كشفت انحرافات الخدمة أبكر بـ 3 أسابيع مقارنة بالتقارير اليدوية وقلّصت دورات التصعيد."
     }
   ]
 }

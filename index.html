@@ -62,7 +62,7 @@
   <div class="trust-bar" aria-label="Data Provenance & Exports">
     <div class="trust-inner">
       <div class="trust-meta">
-        <span><span class="trust-dot" aria-hidden="true"></span><span id="trustUpdated">Last updated: 2026-12-23</span></span>
+        <span><span class="trust-dot" aria-hidden="true"></span><span id="trustUpdated">Last updated: 2026-12-26</span></span>
         <span id="trustSource">Source: Illustrative / Synthetic KSA Dataset (15 Initiatives · 16 Directorates)</span>
         <span id="trustCadence">Cadence: Weekly SteerCo · L0–L5 Governance</span>
       </div>
@@ -107,7 +107,20 @@
           </div>
           <span class="badge badge-red num" id="execDecisionsBadge">5 pending</span>
         </div>
+        <div class="decision-sim-bar" id="execDecisionSimBar" aria-live="polite"></div>
         <div class="decision-grid" id="execDecisionsGrid"></div>
+      </div>
+
+      <div class="card" id="execEffectivenessCard">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" data-i18n="effSectionTitle">Post-Execution Decision Effectiveness (Expected vs. Actual)</h2>
+            <p class="card-sub" data-i18n="effSectionSub">Compares approved SteerCo decisions against realized financial, schedule, and strategic outcomes to close the learning loop.</p>
+          </div>
+          <span class="badge badge-navy num" id="execEffSummaryBadge"></span>
+        </div>
+        <div class="eff-kpi-strip" id="execEffectivenessStrip"></div>
+        <div class="table-wrap" id="execEffectivenessTable"></div>
       </div>
 
       <div class="grid-2">
@@ -120,7 +133,7 @@
           </div>
           <div class="chart-box" id="execWaterfallChart"></div>
           <div class="card-foot">
-            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-23</span>
+            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-26</span>
             <span data-i18n="unitSarM">Unit: SAR Millions</span>
           </div>
         </div>
@@ -133,7 +146,7 @@
           </div>
           <div class="chart-box" id="execRiskMatrixChart"></div>
           <div class="card-foot">
-            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-23</span>
+            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-26</span>
             <span data-i18n="clickBubbleNote">Click any bubble to inspect</span>
           </div>
         </div>
@@ -192,7 +205,7 @@
         </div>
         <div class="chart-box" id="sankeyChart"></div>
         <div class="card-foot">
-          <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-23</span>
+          <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-26</span>
           <span data-i18n="unitSarM">Unit: SAR Millions</span>
         </div>
       </div>
@@ -207,7 +220,7 @@
           </div>
           <div class="chart-box" id="waterfallChart"></div>
           <div class="card-foot">
-            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-23</span>
+            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-26</span>
             <span data-i18n="unitSarM">Unit: SAR Millions</span>
           </div>
         </div>
@@ -225,7 +238,7 @@
           </div>
           <div class="chart-box" id="trajectoryChart"></div>
           <div class="card-foot">
-            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-23</span>
+            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-26</span>
             <span data-i18n="hoverInspectNote">Interactive crosshair scrubber</span>
           </div>
         </div>
@@ -241,7 +254,7 @@
           </div>
           <div class="chart-box" id="pillarDonutChart"></div>
           <div class="card-foot">
-            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-23</span>
+            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-26</span>
             <span data-i18n="unitSarM">Unit: SAR Millions</span>
           </div>
         </div>
@@ -254,7 +267,7 @@
           </div>
           <div class="chart-box" id="riskMatrixChart"></div>
           <div class="card-foot">
-            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-23</span>
+            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-26</span>
             <span data-i18n="clickBubbleNote">Click any bubble to inspect</span>
           </div>
         </div>
@@ -270,7 +283,7 @@
           </div>
           <div class="chart-box" id="adkarMatrixChart"></div>
           <div class="card-foot">
-            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-23</span>
+            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-26</span>
             <span data-i18n="unitAdkarPts">Scale: 0–100 ADKAR Readiness Index</span>
           </div>
         </div>
@@ -283,7 +296,7 @@
           </div>
           <div class="chart-box" id="funnelChart"></div>
           <div class="card-foot">
-            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-23</span>
+            <span data-i18n="chartSrcNote">Source: VRO Engine Reconciliation · Last updated 2026-12-26</span>
             <span data-i18n="interactiveFilterNote">Interactive stage filter</span>
           </div>
         </div>
@@ -338,6 +351,18 @@
           </div>
         </div>
         <div class="table-wrap" id="governanceMatrixTable"></div>
+      </div>
+
+      <div class="card" id="govEffectivenessCard">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title" data-i18n="effSectionTitle">Post-Execution Decision Effectiveness (Expected vs. Actual)</h2>
+            <p class="card-sub" data-i18n="effSectionSub">Compares approved SteerCo decisions against realized financial, schedule, and strategic outcomes to close the learning loop.</p>
+          </div>
+          <span class="badge badge-navy num" id="govEffSummaryBadge"></span>
+        </div>
+        <div class="eff-kpi-strip" id="govEffectivenessSummary"></div>
+        <div class="table-wrap" id="govEffectivenessTable"></div>
       </div>
     </section>
 

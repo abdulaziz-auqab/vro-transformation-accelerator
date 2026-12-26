@@ -134,16 +134,39 @@
     var extraDelayMonths = Math.max(0, Math.min(6, Number(simState.extraDelayMonths || 0)));
     var budgetVariancePct = Math.max(-15, Math.min(30, Number(simState.budgetVariancePct || 0)));
     var adkarShockPts = Math.max(-30, Math.min(0, Number(simState.adkarShockPts || 0)));
+    var applyDecisionSim = !!simState.applyDecisionSim;
+    var decisionOverrides = simState.decisionOverrides || {};
+    var actionOverrides = simState.actionOverrides || {};
+    var actualOverrides = simState.actualOverrides || {};
+
+    // Precompute per-initiative decision simulation deltas when toggle is enabled
+    var decDeltaByInit = {};
+    (data.decisions || []).forEach(function (d) {
+      var ov = decisionOverrides[d.id] || {};
+      var recOpt = (d.options || []).find(function (o) { return o.recommended; }) || (d.options || [])[0];
+      var selId = ov.selectedOptionId || (recOpt ? recOpt.id : null);
+      var selOpt = (d.options || []).find(function (o) { return o.id === selId; }) || recOpt;
+      if (!selOpt) return;
+      var imp = selOpt.impact || { financialDeltaM: 0, scheduleDeltaMonths: 0, strategicDeltaPts: 0, confidencePct: 75 };
+      if (!decDeltaByInit[d.initiativeId]) {
+        decDeltaByInit[d.initiativeId] = { fin: 0, sched: 0, strat: 0, cost: 0 };
+      }
+      decDeltaByInit[d.initiativeId].fin += Number(imp.financialDeltaM || 0);
+      decDeltaByInit[d.initiativeId].sched += Number(imp.scheduleDeltaMonths || 0);
+      decDeltaByInit[d.initiativeId].strat += Number(imp.strategicDeltaPts || 0);
+      decDeltaByInit[d.initiativeId].cost += Number(selOpt.costM || 0);
+    });
 
     var cascade = simulateCascade(data.initiatives, shockInitId, extraDelayMonths);
     var budgetFactor = 1 + budgetVariancePct / 100;
 
     var allEnriched = data.initiatives.map(function (init) {
       var added = cascade.addedDelay[init.id] || 0;
-      var totalDelay = init.delayMonths + added;
+      var decD = applyDecisionSim ? (decDeltaByInit[init.id] || { fin: 0, sched: 0, strat: 0, cost: 0 }) : { fin: 0, sched: 0, strat: 0, cost: 0 };
+      var totalDelay = Math.max(0, round1(init.delayMonths + added + decD.sched));
       var baseAdkar = avgAdkar(init.adkar);
       var adkarPenalty = init.regionsImpacted >= 8 ? adkarShockPts : 0;
-      var simAdkar = Math.max(0, round1(baseAdkar + adkarPenalty));
+      var simAdkar = Math.max(0, Math.min(100, round1(baseAdkar + adkarPenalty + decD.strat)));
 
       // Annualized value erosion from added delay + regional adoption shock
       var baseDelayAtRisk = Math.min(init.targetValueM, round2((init.targetValueM / 12) * init.delayMonths));
@@ -153,17 +176,20 @@
         : 0;
 
       var simErosion = Math.min(init.targetValueM, round2(addedDelayErosion + adkarErosion));
-      var simL4RunRateM = Math.max(0, round2(init.l4RunRateM - Math.min(init.l4RunRateM, simErosion)));
-      var simL5AuditedM = Math.max(0, round2(init.l5AuditedM - Math.min(init.l5AuditedM, simErosion * 0.65)));
-      var totalValueAtRiskM = Math.min(init.targetValueM, round2(baseDelayAtRisk + simErosion));
-      var simBudgetM = round2(init.budgetM * budgetFactor);
+      var rawL4 = init.l4RunRateM - Math.min(init.l4RunRateM, simErosion) + decD.fin;
+      var simL4RunRateM = Math.max(0, Math.min(init.l3ApprovedM || init.targetValueM, round2(rawL4)));
+      var simL5AuditedM = Math.max(0, Math.min(simL4RunRateM, round2(init.l5AuditedM - Math.min(init.l5AuditedM, simErosion * 0.65) + (decD.fin > 0 ? decD.fin * 0.35 : decD.fin * 0.5))));
+      var totalValueAtRiskM = Math.max(0, Math.min(init.targetValueM, round2(baseDelayAtRisk + simErosion - decD.fin * 0.7)));
+      var simBudgetM = round2(init.budgetM * budgetFactor + decD.cost);
 
       var simRag = init.rag;
-      if (added > 0 || adkarPenalty <= -15) {
+      if (added > 0 || adkarPenalty <= -15 || applyDecisionSim) {
         if (totalDelay >= 4 || (simAdkar < 52 && init.stage !== 'L1')) {
           simRag = 'Red';
         } else if (totalDelay >= 2 || simAdkar < 68) {
           simRag = 'Amber';
+        } else if (applyDecisionSim && totalDelay < 1.5 && simAdkar >= 65) {
+          simRag = 'Green';
         }
       }
 
@@ -338,9 +364,6 @@
     });
 
     // Enriched SteerCo Decisions & Closed-Loop Corrective Actions
-    var decisionOverrides = simState.decisionOverrides || {};
-    var actionOverrides = simState.actionOverrides || {};
-
     var allEnrichedActions = (data.correctiveActions || []).map(function (ca) {
       var init = allById[ca.initiativeId];
       var raid = raidById[ca.raidId];
@@ -367,6 +390,11 @@
       var recOpt = (d.options || []).find(function (o) { return o.recommended; }) || (d.options || [])[0];
       var recId = recOpt ? recOpt.id : null;
       var selId = ov.selectedOptionId || recId;
+      var selOpt = (d.options || []).find(function (o) { return o.id === selId; }) || recOpt;
+      var imp = (selOpt && selOpt.impact) ? selOpt.impact : { financialDeltaM: 0, scheduleDeltaMonths: 0, strategicDeltaPts: 0, confidencePct: 75 };
+      var defReal = (d.postExecutionDefault && d.postExecutionDefault.actualRealizationPct) || 92;
+      var actOv = actualOverrides[d.id] || {};
+      var realizationPct = Math.max(40, Math.min(130, Number(actOv.realizationPct !== undefined ? actOv.realizationPct : defReal)));
       var effStatus = ov.status || d.status;
       var addedMo = init ? init.addedDelayMonths : 0;
       var simDelayCost = round2(d.delayImpactM * (1 + addedMo * 0.25));
@@ -380,6 +408,15 @@
         downstreamCount: (cascade.dependents[d.initiativeId] || []).length,
         recommendedOptionId: recId,
         selectedOptionId: selId,
+        selectedOption: selOpt,
+        selectedImpact: {
+          financialDeltaM: Number(imp.financialDeltaM || 0),
+          scheduleDeltaMonths: Number(imp.scheduleDeltaMonths || 0),
+          strategicDeltaPts: Number(imp.strategicDeltaPts || 0),
+          costM: Number((selOpt && selOpt.costM) || 0),
+          confidencePct: Number(imp.confidencePct || 75)
+        },
+        realizationPct: realizationPct,
         effectiveStatus: effStatus,
         simDelayImpactM: simDelayCost,
         linkedActionsTotal: linkedActs.length,
@@ -389,6 +426,135 @@
     var filteredDecisions = allEnrichedDecisions.filter(function (d) {
       return visibleIds[d.initiativeId];
     });
+
+    // Dynamic aggregated impact across selected decision alternatives
+    var selFinSum = 0, selCostSum = 0, selSchedSum = 0, selStratSum = 0, selConfSum = 0;
+    filteredDecisions.forEach(function (d) {
+      selFinSum += d.selectedImpact.financialDeltaM;
+      selCostSum += d.selectedImpact.costM;
+      selSchedSum += d.selectedImpact.scheduleDeltaMonths;
+      selStratSum += d.selectedImpact.strategicDeltaPts;
+      selConfSum += d.selectedImpact.confidencePct;
+    });
+    selFinSum = round2(selFinSum);
+    selCostSum = round2(selCostSum);
+    selSchedSum = round1(selSchedSum);
+    selStratSum = round1(selStratSum);
+    var avgConf = filteredDecisions.length > 0 ? Math.round(selConfSum / filteredDecisions.length) : 0;
+
+    // Projected totals relative to baseline (un-applied) figures
+    var refL4 = applyDecisionSim ? baseL4Total : l4Total;
+    var refBud = applyDecisionSim ? baseBudgetTotal : simBudgetTotal;
+    var refVar = applyDecisionSim ? baseValueAtRisk : simValueAtRisk;
+    var projectedL4TotalM = Math.max(0, Math.min(l3Total, round2(refL4 + selFinSum)));
+    var projectedL5TotalM = Math.max(0, Math.min(projectedL4TotalM, round2(l5Total + (selFinSum > 0 ? selFinSum * 0.35 : selFinSum * 0.5))));
+    var projectedBudgetM = round2(refBud + selCostSum);
+    var projectedRoi = projectedBudgetM > 0 ? round2(targetTotal / projectedBudgetM) : 0;
+    var projectedAdkar = Math.max(0, Math.min(100, round1(avgPortfolioAdkar + (filtered.length > 0 ? (selStratSum / filtered.length) : 0))));
+    var projectedValueAtRiskM = Math.max(0, round2(refVar - selFinSum * 0.7));
+
+    var decisionImpact = {
+      applied: applyDecisionSim,
+      selectedFinancialDeltaM: selFinSum,
+      selectedCostM: selCostSum,
+      selectedNetFinancialM: round2(selFinSum - selCostSum),
+      selectedScheduleDeltaMonths: selSchedSum,
+      selectedStrategicDeltaPts: selStratSum,
+      avgConfidencePct: avgConf,
+      baseL4TotalM: refL4,
+      projectedL4TotalM: projectedL4TotalM,
+      projectedL5TotalM: projectedL5TotalM,
+      baseBudgetM: refBud,
+      projectedBudgetM: projectedBudgetM,
+      projectedRoi: projectedRoi,
+      projectedAdkar: projectedAdkar,
+      projectedValueAtRiskM: projectedValueAtRiskM
+    };
+
+    // Post-Execution Decision Effectiveness (Expected vs. Actual)
+    function computeEffMetrics(item) {
+      var expF = Number(item.expectedFinancialM || 0);
+      var actF = Number(item.actualFinancialM || 0);
+      var expS = Number(item.expectedScheduleMonths || 0);
+      var actS = Number(item.actualScheduleMonths || 0);
+      var expSt = Number(item.expectedStrategicPts || 0);
+      var actSt = Number(item.actualStrategicPts || 0);
+
+      var finRatio = expF !== 0 ? Math.max(0, Math.min(1.3, actF / expF)) : 1;
+      // Schedule: negative delta means recovered months (better when more negative)
+      var schedRatio = expS < 0 ? Math.max(0, Math.min(1.3, actS / expS)) : (actS <= expS ? 1 : Math.max(0, 1 - (actS - expS) / 4));
+      var stratRatio = expSt > 0 ? Math.max(0, Math.min(1.3, actSt / expSt)) : 1;
+      var effPct = round1((finRatio * 0.50 + schedRatio * 0.25 + stratRatio * 0.25) * 100);
+      var verdict = effPct >= 102 ? 'Exceeded' : (effPct >= 85 ? 'On Track' : 'Underperformed');
+
+      return Object.assign({}, item, {
+        financialVarianceM: round2(actF - expF),
+        scheduleVarianceMonths: round1(actS - expS),
+        strategicVariancePts: round1(actSt - expSt),
+        effectivenessPct: effPct,
+        verdict: verdict
+      });
+    }
+
+    var effItems = [];
+    (data.decisionReviews || []).forEach(function (rev) {
+      if (!visibleIds[rev.initiativeId]) return;
+      effItems.push(computeEffMetrics(Object.assign({}, rev, { source: 'Review' })));
+    });
+    filteredDecisions.forEach(function (d) {
+      if (d.effectiveStatus !== 'Approved') return;
+      var ratio = d.realizationPct / 100;
+      var expF = d.selectedImpact.financialDeltaM;
+      var actF = round2(expF >= 0 ? expF * ratio : expF * (2 - ratio));
+      var expS = d.selectedImpact.scheduleDeltaMonths;
+      var actS = round1(expS < 0 ? expS * ratio : expS * (2 - ratio));
+      var expSt = d.selectedImpact.strategicDeltaPts;
+      var actSt = round1(expSt >= 0 ? expSt * ratio : expSt * (2 - ratio));
+      var opt = d.selectedOption || {};
+      var cycleEn = (d.postExecutionDefault && d.postExecutionDefault.reviewCycle_en) || 'Post-Approval Tracking';
+      var cycleAr = (d.postExecutionDefault && d.postExecutionDefault.reviewCycle_ar) || 'متابعة ما بعد الاعتماد';
+      effItems.push(computeEffMetrics({
+        id: d.id,
+        decisionId: d.id,
+        initiativeId: d.initiativeId,
+        source: 'Approved',
+        title_en: d.title_en,
+        title_ar: d.title_ar,
+        selectedOption_en: (opt.id || '') + ' · ' + (opt.label_en || ''),
+        selectedOption_ar: (opt.id || '') + ' · ' + (opt.label_ar || ''),
+        approvedDate: '2026-12-26',
+        reviewDate: cycleEn,
+        reviewDate_ar: cycleAr,
+        expectedFinancialM: expF,
+        actualFinancialM: actF,
+        expectedScheduleMonths: expS,
+        actualScheduleMonths: actS,
+        expectedStrategicPts: expSt,
+        actualStrategicPts: actSt,
+        realizationPct: d.realizationPct,
+        lessons_en: 'Live SteerCo approval linked at ' + d.realizationPct + '% actual realization against baseline plan.',
+        lessons_ar: 'اعتماد فوري من اللجنة التوجيهية بنسبة تحقق فعلي ' + d.realizationPct + '% مقارنة بالخطة الأساسية.'
+      }));
+    });
+
+    var totExpF = 0, totActF = 0, sumEff = 0, sumSchedVar = 0, sumStratVar = 0;
+    effItems.forEach(function (it) {
+      totExpF += it.expectedFinancialM;
+      totActF += it.actualFinancialM;
+      sumEff += it.effectivenessPct;
+      sumSchedVar += it.scheduleVarianceMonths;
+      sumStratVar += it.strategicVariancePts;
+    });
+    var decisionEffectiveness = {
+      items: effItems,
+      evaluatedCount: effItems.length,
+      avgEffectivenessPct: effItems.length > 0 ? round1(sumEff / effItems.length) : 0,
+      totalExpectedFinancialM: round2(totExpF),
+      totalActualFinancialM: round2(totActF),
+      totalFinancialVarianceM: round2(totActF - totExpF),
+      avgScheduleVarianceMonths: effItems.length > 0 ? round1(sumSchedVar / effItems.length) : 0,
+      avgStrategicVariancePts: effItems.length > 0 ? round1(sumStratVar / effItems.length) : 0
+    };
 
     var pendingDecisionsCount = 0;
     var approvedDecisionsCount = 0;
@@ -437,6 +603,8 @@
       raid: filteredRaid,
       decisions: filteredDecisions,
       allDecisions: allEnrichedDecisions,
+      decisionImpact: decisionImpact,
+      decisionEffectiveness: decisionEffectiveness,
       correctiveActions: filteredActions,
       allCorrectiveActions: allEnrichedActions,
       headline_en: headlineEn,
@@ -469,6 +637,9 @@
         pendingDecisionsCount: pendingDecisionsCount,
         approvedDecisionsCount: approvedDecisionsCount,
         totalDecisionDelayCostM: totalDecisionDelayCostM,
+        avgEffectivenessPct: decisionEffectiveness.avgEffectivenessPct,
+        evaluatedDecisionsCount: decisionEffectiveness.evaluatedCount,
+        decisionFinancialVarianceM: decisionEffectiveness.totalFinancialVarianceM,
         totalActionsCount: filteredActions.length,
         openActionsCount: openActionsCount,
         overdueActionsCount: overdueActionsCount,

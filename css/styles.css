@@ -511,6 +511,70 @@ html[data-theme="dark"] .decision-rec-box { border-color: rgba(52, 211, 153, 0.3
 .drawer-item-card strong { color: var(--s-ink); }
 .drawer-item-meta { color: var(--s-muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
+.decision-sim-bar {
+  background: var(--s-surface-accent); border: 1px solid var(--s-border-strong);
+  border-inline-start: 4px solid var(--s-brand); border-radius: var(--p-rad-md);
+  padding: 14px 16px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 12px;
+}
+.decision-sim-bar.applied { border-inline-start-color: var(--s-accent); background: var(--s-accent-bg); }
+.decision-sim-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.decision-sim-head h3 { margin: 0; font-size: var(--p-fs-sm); font-weight: 700; color: var(--s-ink); }
+.decision-sim-head p { margin: 2px 0 0; font-size: var(--p-fs-xs); color: var(--s-muted); }
+.decision-sim-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.sim-delta-grid {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px;
+}
+@media (max-width: 1120px) { .sim-delta-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .sim-delta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sim-delta-tile {
+  background: var(--s-surface); border: 1px solid var(--s-border); border-radius: var(--p-rad-sm);
+  padding: 9px 11px; display: flex; flex-direction: column; gap: 3px;
+}
+.sim-delta-tile span { font-size: var(--p-fs-xs); color: var(--s-muted); font-weight: 600; }
+.sim-delta-tile strong { font-size: var(--p-fs-md); font-weight: 700; color: var(--s-ink); line-height: 1.2; }
+.sim-delta-tile strong.pos { color: var(--s-accent); }
+.sim-delta-tile strong.neg { color: var(--s-danger); }
+.sim-delta-tile small { font-size: 11px; color: var(--s-muted); }
+
+.opt-impact-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px; }
+.impact-chip {
+  display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: var(--p-rad-pill);
+  font-size: 11px; font-weight: 700; border: 1px solid var(--s-border); white-space: nowrap;
+  background: var(--s-surface-alt); color: var(--s-ink);
+}
+.impact-chip.pos { background: var(--s-accent-bg); color: var(--s-accent); border-color: rgba(13, 110, 91, 0.28); }
+.impact-chip.neg { background: var(--s-danger-bg); color: var(--s-danger); border-color: rgba(185, 28, 28, 0.28); }
+html[data-theme="dark"] .impact-chip.pos { border-color: rgba(52, 211, 153, 0.35); }
+html[data-theme="dark"] .impact-chip.neg { border-color: rgba(252, 165, 165, 0.35); }
+
+.actual-control-box {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  background: var(--s-accent-bg); border: 1px solid rgba(13, 110, 91, 0.28);
+  border-radius: var(--p-rad-sm); padding: 7px 10px; font-size: var(--p-fs-xs); color: var(--s-ink);
+}
+html[data-theme="dark"] .actual-control-box { border-color: rgba(52, 211, 153, 0.35); }
+
+.eff-kpi-strip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px;
+}
+@media (max-width: 900px) { .eff-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.eff-kpi-tile {
+  background: var(--s-surface-alt); border: 1px solid var(--s-border); border-radius: var(--p-rad-sm);
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 3px;
+}
+.eff-kpi-tile span { font-size: var(--p-fs-xs); color: var(--s-muted); font-weight: 600; }
+.eff-kpi-tile strong { font-size: var(--p-fs-lg); font-weight: 700; color: var(--s-ink); }
+.eff-kpi-tile strong.pos { color: var(--s-accent); }
+.eff-kpi-tile strong.neg { color: var(--s-danger); }
+
+.eff-dual-bars { display: grid; gap: 4px; min-width: 110px; }
+.eff-bar-row { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--s-muted); }
+.eff-bar-track { flex: 1; height: 6px; background: var(--s-surface-alt); border-radius: 99px; overflow: hidden; border: 1px solid var(--s-border); }
+.eff-bar-exp { height: 100%; background: var(--p-navy-600, #64748b); border-radius: 99px; }
+.eff-bar-act { height: 100%; background: var(--s-accent); border-radius: 99px; }
+.eff-bar-act.under { background: var(--s-danger); }
+html[data-theme="dark"] .eff-bar-exp { background: #94a3b8; }
+
 @media print {
   body * { visibility: hidden !important; }
   .modal-backdrop.open, .modal-backdrop.open * { visibility: visible !important; }

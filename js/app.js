@@ -20,6 +20,8 @@
     sim: { shockInitId: 'INIT-01', extraDelayMonths: 0, budgetVariancePct: 0, adkarShockPts: 0 },
     decisionOverrides: {},
     actionOverrides: {},
+    actualOverrides: {},
+    applyDecisionSim: false,
     govStatusFilter: 'ALL',
     sort: { key: 'id', dir: 'asc' },
     raidType: 'ALL',
@@ -29,7 +31,9 @@
   function getSimState() {
     return Object.assign({}, state.sim, {
       decisionOverrides: state.decisionOverrides,
-      actionOverrides: state.actionOverrides
+      actionOverrides: state.actionOverrides,
+      actualOverrides: state.actualOverrides,
+      applyDecisionSim: state.applyDecisionSim
     });
   }
 
@@ -331,6 +335,91 @@
     if (opsEl && opsEl.scrollIntoView) opsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
+  function signedNum(n, dec, suffix) {
+    var v = Number(n || 0);
+    return (v > 0 ? '+' : '') + v.toFixed(dec) + (suffix || '');
+  }
+
+  function verdictMeta(verdict) {
+    if (verdict === 'Exceeded') return { cls: 'badge-green', label: t('effVerdictExceeded') };
+    if (verdict === 'On Track') return { cls: 'badge-navy', label: t('effVerdictOnTrack') };
+    return { cls: 'badge-red', label: t('effVerdictUnder') };
+  }
+
+  function renderDecisionSimBar(model) {
+    var bar = document.getElementById('execDecisionSimBar');
+    if (!bar) return;
+    var imp = model.decisionImpact;
+    if (!imp) return;
+    var sarUnit = t('unitSar');
+    var finCls = imp.selectedFinancialDeltaM > 0 ? 'pos' : (imp.selectedFinancialDeltaM < 0 ? 'neg' : '');
+    var schedCls = imp.selectedScheduleDeltaMonths < 0 ? 'pos' : (imp.selectedScheduleDeltaMonths > 0 ? 'neg' : '');
+    var stratCls = imp.selectedStrategicDeltaPts > 0 ? 'pos' : (imp.selectedStrategicDeltaPts < 0 ? 'neg' : '');
+    var l4Cls = imp.projectedL4TotalM >= imp.baseL4TotalM ? 'pos' : 'neg';
+    var moUnit = state.lang === 'ar' ? ' ش' : ' mo';
+    var ptUnit = state.lang === 'ar' ? ' ن' : ' pts';
+    bar.classList.toggle('applied', !!imp.applied);
+    bar.innerHTML =
+      '<div class="decision-sim-head">' +
+        '<div><h3>' + esc(t('decSimTitle')) + (imp.applied ? ' <span class="badge badge-green">' + esc(t('decSimAppliedBadge')) + '</span>' : '') + '</h3><p>' + esc(t('decSimSub')) + '</p></div>' +
+        '<div class="decision-sim-actions">' +
+          '<button type="button" class="btn btn-sm ' + (imp.applied ? 'btn-primary' : 'btn-ghost') + '" id="btnToggleDecSim" aria-pressed="' + (imp.applied ? 'true' : 'false') + '">' + esc(t('decSimApplyCharts')) + '</button>' +
+          '<button type="button" class="btn btn-ghost btn-sm" id="btnResetDecOptions">' + esc(t('decSimResetOptions')) + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="sim-delta-grid">' +
+        '<div class="sim-delta-tile"><span>' + esc(t('decSimFinancial')) + '</span><strong class="num ' + finCls + '">' + esc(sarUnit) + ' ' + signedNum(imp.selectedFinancialDeltaM, 2, 'M') + '</strong><small>' + esc(t('decSimNetBenefit')) + ': ' + esc(sarUnit) + ' ' + signedNum(imp.selectedNetFinancialM, 2, 'M') + '</small></div>' +
+        '<div class="sim-delta-tile"><span>' + esc(t('decSimSchedule')) + '</span><strong class="num ' + schedCls + '">' + signedNum(imp.selectedScheduleDeltaMonths, 1, moUnit) + '</strong><small>' + esc(t('decCost')) + ': ' + esc(sarUnit) + ' ' + imp.selectedCostM.toFixed(2) + 'M</small></div>' +
+        '<div class="sim-delta-tile"><span>' + esc(t('decSimStrategic')) + '</span><strong class="num ' + stratCls + '">' + signedNum(imp.selectedStrategicDeltaPts, 1, ptUnit) + '</strong><small>' + esc(t('decSimConfidence')) + ': ' + imp.avgConfidencePct + '%</small></div>' +
+        '<div class="sim-delta-tile"><span>' + esc(t('decSimProjectedL4')) + '</span><strong class="num ' + l4Cls + '">' + esc(sarUnit) + ' ' + imp.projectedL4TotalM.toFixed(1) + 'M</strong><small>' + esc(imp.baseL4TotalM.toFixed(1) + 'M → ' + imp.projectedL4TotalM.toFixed(1) + 'M') + '</small></div>' +
+        '<div class="sim-delta-tile"><span>' + esc(t('decSimProjectedRoi')) + '</span><strong class="num">' + imp.projectedRoi.toFixed(2) + 'x</strong><small>ADKAR: ' + imp.projectedAdkar.toFixed(1) + ' · VaR: ' + imp.projectedValueAtRiskM.toFixed(1) + 'M</small></div>' +
+      '</div>';
+  }
+
+  function renderEffectivenessBlock(stripEl, tableEl, badgeEl, model, showLessons) {
+    if (!stripEl || !tableEl) return;
+    var eff = model.decisionEffectiveness;
+    if (!eff) return;
+    var sarUnit = t('unitSar');
+    var moUnit = state.lang === 'ar' ? ' ش' : ' mo';
+    var ptUnit = state.lang === 'ar' ? ' ن' : ' pts';
+    if (badgeEl) {
+      badgeEl.textContent = eff.evaluatedCount + ' ' + t('effEvaluated') + ' · ' + eff.avgEffectivenessPct.toFixed(1) + '%';
+      badgeEl.className = 'badge num ' + (eff.avgEffectivenessPct >= 95 ? 'badge-green' : (eff.avgEffectivenessPct >= 85 ? 'badge-navy' : 'badge-amber'));
+    }
+    var fvCls = eff.totalFinancialVarianceM >= 0 ? 'pos' : 'neg';
+    var svCls = eff.avgScheduleVarianceMonths <= 0 ? 'pos' : 'neg';
+    var stvCls = eff.avgStrategicVariancePts >= 0 ? 'pos' : 'neg';
+    stripEl.innerHTML =
+      '<div class="eff-kpi-tile"><span>' + esc(t('effScore')) + '</span><strong class="num ' + (eff.avgEffectivenessPct >= 90 ? 'pos' : '') + '">' + eff.avgEffectivenessPct.toFixed(1) + '%</strong></div>' +
+      '<div class="eff-kpi-tile"><span>' + esc(t('effRealizedTotal')) + '</span><strong class="num ' + fvCls + '">' + eff.totalActualFinancialM.toFixed(2) + ' / ' + eff.totalExpectedFinancialM.toFixed(2) + '</strong></div>' +
+      '<div class="eff-kpi-tile"><span>' + esc(t('effSchedVar')) + '</span><strong class="num ' + svCls + '">' + signedNum(eff.avgScheduleVarianceMonths, 1, moUnit) + '</strong></div>' +
+      '<div class="eff-kpi-tile"><span>' + esc(t('effStratVar')) + '</span><strong class="num ' + stvCls + '">' + signedNum(eff.avgStrategicVariancePts, 1, ptUnit) + '</strong></div>';
+
+    var headerCols = '<th>' + esc(t('effColDecision')) + '</th><th>' + esc(t('effColFin')) + '</th><th>' + esc(t('effColSched')) + '</th><th>' + esc(t('effColStrat')) + '</th><th>' + esc(t('effColScore')) + '</th><th>' + esc(t('effColVerdict')) + '</th>' + (showLessons ? '<th>' + esc(t('effLessons')) + '</th>' : '');
+    var rowsHtml = (eff.items || []).map(function (it) {
+      var vm = verdictMeta(it.verdict);
+      var maxAbs = Math.max(Math.abs(it.expectedFinancialM), Math.abs(it.actualFinancialM), 0.1);
+      var expW = Math.min(100, Math.round((Math.abs(it.expectedFinancialM) / maxAbs) * 100));
+      var actW = Math.min(100, Math.round((Math.abs(it.actualFinancialM) / maxAbs) * 100));
+      var srcLbl = it.source === 'Approved' ? t('effSourceApproved') : t('effSourceReview');
+      var revDate = (state.lang === 'ar' && it.reviewDate_ar) ? it.reviewDate_ar : (it.reviewDate || '');
+      var fv = it.financialVarianceM >= 0 ? 'var(--s-accent)' : 'var(--s-danger)';
+      var sv = it.scheduleVarianceMonths <= 0 ? 'var(--s-accent)' : 'var(--s-danger)';
+      var stv = it.strategicVariancePts >= 0 ? 'var(--s-accent)' : 'var(--s-danger)';
+      return '<tr>' +
+        '<td><div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:3px;"><span class="badge badge-navy num">' + esc(it.id) + '</span><span class="chain-pill num">' + esc(it.initiativeId) + '</span><span class="badge ' + (it.source === 'Approved' ? 'badge-green' : 'badge-slate') + '">' + esc(srcLbl) + '</span></div><strong>' + esc(field(it, 'title')) + '</strong><div style="font-size:11px;color:var(--s-muted);">' + esc(field(it, 'selectedOption')) + ' · ' + esc(revDate) + '</div></td>' +
+        '<td><div class="eff-dual-bars"><div class="eff-bar-row"><span style="width:24px;">' + esc(state.lang === 'ar' ? 'م' : 'E') + '</span><div class="eff-bar-track"><div class="eff-bar-exp" style="width:' + expW + '%;"></div></div><span class="num">' + it.expectedFinancialM.toFixed(2) + '</span></div><div class="eff-bar-row"><span style="width:24px;">' + esc(state.lang === 'ar' ? 'ف' : 'A') + '</span><div class="eff-bar-track"><div class="eff-bar-act' + (it.financialVarianceM < 0 ? ' under' : '') + '" style="width:' + actW + '%;"></div></div><strong class="num" style="color:' + fv + ';">' + it.actualFinancialM.toFixed(2) + '</strong></div></div><div class="num" style="font-size:11px;color:' + fv + ';margin-top:2px;">' + esc(t('effVariance')) + ': ' + signedNum(it.financialVarianceM, 2, ' ' + sarUnit + 'M') + '</div></td>' +
+        '<td class="num" style="font-size:var(--p-fs-xs);"><div>' + esc(t('effExpected')) + ': ' + signedNum(it.expectedScheduleMonths, 1, '') + '</div><div>' + esc(t('effActual')) + ': <strong style="color:' + sv + ';">' + signedNum(it.actualScheduleMonths, 1, '') + '</strong></div><div style="font-size:11px;color:' + sv + ';">' + signedNum(it.scheduleVarianceMonths, 1, moUnit) + '</div></td>' +
+        '<td class="num" style="font-size:var(--p-fs-xs);"><div>' + esc(t('effExpected')) + ': ' + signedNum(it.expectedStrategicPts, 1, '') + '</div><div>' + esc(t('effActual')) + ': <strong style="color:' + stv + ';">' + signedNum(it.actualStrategicPts, 1, '') + '</strong></div><div style="font-size:11px;color:' + stv + ';">' + signedNum(it.strategicVariancePts, 1, ptUnit) + '</div></td>' +
+        '<td class="num"><strong style="font-size:var(--p-fs-md);color:' + (it.effectivenessPct >= 85 ? 'var(--s-accent)' : 'var(--s-danger)') + ';">' + it.effectivenessPct.toFixed(1) + '%</strong></td>' +
+        '<td><span class="badge ' + vm.cls + '">' + esc(vm.label) + '</span></td>' +
+        (showLessons ? '<td style="font-size:var(--p-fs-xs);max-width:240px;color:var(--s-muted);">' + esc(field(it, 'lessons')) + '</td>' : '') +
+      '</tr>';
+    }).join('');
+    tableEl.innerHTML = '<table><thead><tr>' + headerCols + '</tr></thead><tbody>' + (rowsHtml || '<tr><td colspan="' + (showLessons ? 7 : 6) + '" class="empty-state-cell">' + esc(t('emptyState')) + '</td></tr>') + '</tbody></table>';
+  }
+
   function renderExecutiveCockpit(model) {
     var strip = document.getElementById('execStatusStrip');
     var grid = document.getElementById('execDecisionsGrid');
@@ -362,18 +451,36 @@
       badge.className = 'badge num ' + (k.pendingDecisionsCount > 0 ? 'badge-red' : 'badge-green');
     }
 
+    renderDecisionSimBar(model);
+
     var decs = model.allDecisions || [];
     grid.innerHTML = decs.map(function (d) {
       var stCls = d.effectiveStatus === 'Approved' ? ' status-approved' : (d.effectiveStatus === 'Deferred' ? ' status-deferred' : '');
       var optsHtml = (d.options || []).map(function (opt) {
         var isSel = opt.id === d.selectedOptionId;
         var cls = 'decision-option' + (opt.recommended ? ' recommended' : '') + (isSel ? ' selected' : '');
+        var imp = opt.impact || { financialDeltaM: 0, scheduleDeltaMonths: 0, strategicDeltaPts: 0, confidencePct: 75 };
+        var fc = imp.financialDeltaM > 0 ? 'pos' : (imp.financialDeltaM < 0 ? 'neg' : '');
+        var sc = imp.scheduleDeltaMonths < 0 ? 'pos' : (imp.scheduleDeltaMonths > 0 ? 'neg' : '');
+        var stc = imp.strategicDeltaPts > 0 ? 'pos' : (imp.strategicDeltaPts < 0 ? 'neg' : '');
         return '<button type="button" class="' + cls + '" data-dec-id="' + d.id + '" data-opt-id="' + opt.id + '" aria-pressed="' + (isSel ? 'true' : 'false') + '">' +
           '<div class="decision-opt-top"><span>' + (isSel ? '● ' : '○ ') + esc(opt.id + ' · ' + field(opt, 'label')) + '</span>' + (opt.recommended ? '<span class="badge badge-green">' + esc(t('decRecommendedBadge')) + '</span>' : '') + '</div>' +
           '<div class="decision-opt-meta"><span class="num"><strong>' + esc(t('decCost')) + ':</strong> ' + esc(sarUnit) + ' ' + opt.costM.toFixed(2) + 'M</span><span><strong>' + esc(t('decTimeImpact')) + ':</strong> ' + esc(field(opt, 'timeImpact')) + '</span></div>' +
+          '<div class="opt-impact-row">' +
+            '<span class="impact-chip num ' + fc + '">' + esc(t('decImpactFin')) + ': ' + signedNum(imp.financialDeltaM, 2, 'M') + '</span>' +
+            '<span class="impact-chip num ' + sc + '">' + esc(t('decImpactSched')) + ': ' + signedNum(imp.scheduleDeltaMonths, 1, state.lang === 'ar' ? 'ش' : 'm') + '</span>' +
+            '<span class="impact-chip num ' + stc + '">' + esc(t('decImpactStrat')) + ': ' + signedNum(imp.strategicDeltaPts, 1, 'pt') + '</span>' +
+            '<span class="impact-chip num">' + imp.confidencePct + '%</span>' +
+          '</div>' +
           '<div style="font-size:var(--p-fs-xs);color:var(--s-muted);">' + esc(field(opt, 'tradeoff')) + '</div>' +
         '</button>';
       }).join('');
+      var actualCtrl = d.effectiveStatus === 'Approved'
+        ? '<div class="actual-control-box"><span><strong>' + esc(t('effRealizationControl')) + '</strong></span><select class="status-select dec-actual-select" data-dec-id="' + d.id + '" aria-label="' + esc(t('effRealizationControl')) + '">' +
+          [65, 85, 92, 95, 100, 115].map(function (pct) { return '<option value="' + pct + '"' + (Math.round(d.realizationPct) === pct ? ' selected' : '') + '>' + pct + '%</option>'; }).join('') +
+          (![65, 85, 92, 95, 100, 115].includes(Math.round(d.realizationPct)) ? '<option value="' + Math.round(d.realizationPct) + '" selected>' + Math.round(d.realizationPct) + '%</option>' : '') +
+          '</select></div>'
+        : '';
       return '<article class="decision-card' + stCls + '">' +
         '<div class="decision-card-head">' +
           '<div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><span class="badge badge-navy num">' + d.id + '</span><span class="badge badge-slate num">' + d.initiativeId + '</span>' + ragBadge(d.initRag) + '<span class="badge num ' + statusBadgeCls(d.effectiveStatus) + '">' + esc(statusLabel(d.effectiveStatus)) + '</span></div><h3 class="decision-title">' + esc(field(d, 'title')) + '</h3></div>' +
@@ -387,12 +494,21 @@
         '<div class="delay-impact-box"><strong>' + esc(t('decDelayImpact')) + ': <span class="num">' + esc(sarUnit) + ' ' + d.simDelayImpactM.toFixed(1) + 'M</span></strong> — ' + esc(field(d, 'delayImpactDesc')) + '</div>' +
         '<div class="decision-rec-box"><strong>' + esc(t('decRecommendation')) + ':</strong> ' + esc(field(d, 'recommendation')) + '</div>' +
         '<div><div style="font-size:var(--p-fs-xs);font-weight:700;color:var(--s-muted);margin-bottom:6px;">' + esc(t('decOptions')) + '</div><div class="decision-options">' + optsHtml + '</div></div>' +
+        actualCtrl +
         '<div class="decision-card-foot">' +
           '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><label style="font-size:var(--p-fs-xs);font-weight:700;color:var(--s-muted);" for="decSel-' + d.id + '">' + esc(t('decStatusLabel')) + '</label><select class="status-select dec-status-select" id="decSel-' + d.id + '" data-dec-id="' + d.id + '">' + decisionStatusOptionsHtml(d.effectiveStatus) + '</select></div>' +
           '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><span class="chain-pill num">' + esc(t('decLinkedActions')) + ': ' + d.linkedActionsClosed + '/' + d.linkedActionsTotal + '</span><button type="button" class="btn btn-ghost btn-sm inspect-init-btn" data-id="' + d.initiativeId + '">' + esc(t('decInspectInit')) + '</button></div>' +
         '</div>' +
       '</article>';
     }).join('');
+
+    renderEffectivenessBlock(
+      document.getElementById('execEffectivenessStrip'),
+      document.getElementById('execEffectivenessTable'),
+      document.getElementById('execEffSummaryBadge'),
+      model,
+      false
+    );
 
     Charts.renderWaterfall(document.getElementById('execWaterfallChart'), model, state.lang);
     Charts.renderRiskMatrix(document.getElementById('execRiskMatrixChart'), model, state.lang, openDrawer);
@@ -428,6 +544,14 @@
         return '<tr><td class="num"><strong>' + ca.id + '</strong></td><td><strong>' + esc(field(ca, 'milestone')) + '</strong></td><td><div style="display:flex;gap:4px;flex-wrap:wrap;"><span class="chain-pill num">' + ca.initiativeId + '</span><span class="chain-pill num">' + ca.raidId + '</span>' + (ca.decisionId ? '<span class="badge badge-navy num">' + ca.decisionId + '</span>' : '') + '</div></td><td class="num" style="font-size:var(--p-fs-xs);color:var(--s-muted);">' + esc(depTxt) + '</td><td style="font-size:var(--p-fs-xs);max-width:220px;">' + esc(field(ca, 'action')) + '</td><td style="font-size:var(--p-fs-xs);">' + esc(field(ca, 'owner')) + '</td><td class="num" style="font-size:var(--p-fs-xs);">' + esc(ca.dueDate) + '</td><td style="font-size:var(--p-fs-xs);max-width:200px;"><span class="badge ' + (ca.escalationLevel === 'SteerCo' ? 'badge-red' : 'badge-navy') + '">' + esc(ca.escalationLevel) + '</span><div style="color:var(--s-muted);margin-top:3px;">' + esc(field(ca, 'escalationTrigger')) + '</div></td><td><div class="meter-track" style="width:60px;"><div class="meter-fill" style="width:' + ca.effectiveProgressPct + '%;"></div></div><span class="num" style="font-size:var(--p-fs-xs);">' + ca.effectiveProgressPct + '%</span></td><td><div style="display:grid;gap:5px;"><span class="badge ' + statusBadgeCls(ca.effectiveStatus) + '">' + esc(statusLabel(ca.effectiveStatus)) + '</span><button type="button" class="btn btn-ghost btn-sm action-toggle-btn" data-act-id="' + ca.id + '" data-cur-status="' + ca.effectiveStatus + '" style="min-height:28px;font-size:var(--p-fs-xs);padding:0 9px;">' + esc(btnLbl) + '</button></div></td></tr>';
       }).join('') : '<tr><td colspan="10" class="empty-state-cell">' + esc(t('emptyState')) + '</td></tr>') +
       '</tbody></table>';
+
+    renderEffectivenessBlock(
+      document.getElementById('govEffectivenessSummary'),
+      document.getElementById('govEffectivenessTable'),
+      document.getElementById('govEffSummaryBadge'),
+      model,
+      true
+    );
   }
 
   function renderSimulatorTab(model) {
@@ -759,6 +883,18 @@
       });
     });
     document.getElementById('mainContent').addEventListener('click', function (ev) {
+      if (ev.target.closest('#btnToggleDecSim')) {
+        state.applyDecisionSim = !state.applyDecisionSim;
+        renderAll();
+        return;
+      }
+      if (ev.target.closest('#btnResetDecOptions')) {
+        state.decisionOverrides = {};
+        state.actualOverrides = {};
+        state.applyDecisionSim = false;
+        renderAll();
+        return;
+      }
       var optBtn = ev.target.closest('.decision-option');
       if (optBtn) {
         var did = optBtn.getAttribute('data-dec-id'), oid = optBtn.getAttribute('data-opt-id');
@@ -783,6 +919,13 @@
       if (sel) {
         var did = sel.getAttribute('data-dec-id');
         state.decisionOverrides[did] = Object.assign({}, state.decisionOverrides[did], { status: sel.value });
+        renderAll();
+        return;
+      }
+      var actSel = ev.target.closest('.dec-actual-select');
+      if (actSel) {
+        var adid = actSel.getAttribute('data-dec-id');
+        state.actualOverrides[adid] = { realizationPct: Number(actSel.value) };
         renderAll();
       }
     });
